@@ -7,7 +7,7 @@
 
 ## 0. Konseptet på én setning
 
-En **tidsreise på 35 minutter** for 8 venner: vi starter i et mørkt rom med en blinkende `C:\>`, går gjennom Windows 3.11, modem-pip, Nokia og smarttelefon, lærer hva AI egentlig *er* – og ender i 2026 der AI lager en film **med vennene selv i hovedrollene**, live, mens de ser på.
+En **tidsreise på 15 minutter** for 8 venner: vi starter i et mørkt rom med en blinkende `C:\>`, går gjennom Windows 3.11, modem-pip, Nokia og smarttelefon, lærer hva AI egentlig *er* – og ender i 2026 der AI lager en film **med vennene selv i hovedrollene**, live, mens de ser på.
 
 **Format:** En fullskjerms nettside-presentasjon (HTML) som ser ut som en ekte datamaskin som «oppgraderer seg» fra kapittel til kapittel – DOS → 3.11-aktig skrivebord → 90-talls web → moderne glass-UI → ren AI-estetikk. Videoene er bygd inn. Du styrer med piltaster/fjernkontroll. Backup: PowerPoint-eksport.
 
@@ -51,40 +51,34 @@ LANGUAGE ON SCREEN: Norwegian.
 
 ---
 
-## B. TIDSLINJE FOR PRESENTASJONEN (≈ 35 min)
+## B. TIDSLINJE FOR PRESENTASJONEN (15 min inkl. snakking)
 
 | Tid | Kapittel | Hva skjer | Video |
 |---|---|---|---|
-| **0:00–2:00** | **Kald start** | Lyset av. Skjermen er svart, bare `C:\>_` blinker. Harddisk-knas. Du skriver `WIN` live. | V1 |
-| **2:00–6:00** | **1990–95: DOS & Windows 3.11** | Skrivebord i 3.11-stil i nettleseren. Du dobbeltklikker «AI.EXE» → *«Bad command or file name»*. Latter. Fakta: 486, 4 MB RAM, disketter. | V2 |
-| **6:00–10:00** | **1995–2007: Internett** | Modemlyd. 56k vs. fiber i dag (animert sammenligning). MSN, Nokia, Napster-nostalgi. | V3 |
-| **10:00–13:00** | **2007–2016: Mobil & sky** | Smarttelefonen. 2016: maskin slår verdensmesteren i Go – det første «hm…»-øyeblikket. | V4 |
-| **13:00–19:00** | **Hva ER AI?** | Enkelt forklart: nevrale nettverk (animert live), «autofullfør på steroider», trening vs. bruk. **Interaktivt:** vennene gjetter neste ord på mobilen før AI-en gjør det. | V5 |
-| **19:00–25:00** | **2022–2026: Eksplosjonen** | ChatGPT-øyeblikket. **Samme prompt** vist som bilde fra 2015 → 2022 → 2026. Video-evolusjon. **Quiz på mobilen: «AI eller ekte?»** (8 bilder, poengtavle live). Agenter som jobber selv. | V6 |
-| **25:00–32:00** | **Dette jobber jeg med** | Spinder (logo «Flaskekompasset», promo-video), + dine andre prosjekter *(du må fortelle meg hvilke)*. **Live:** du ber Claude bygge noe på 60 sek mens de ser på. | V7 |
-| **32:00–38:00** | **FINALEN** | (1) Film der **de 8 vennene** reiser gjennom epokene. (2) Din **digitale tvilling** med din egen stemme holder avslutningstalen. (3) Siste prompt fra salen genereres live. QR-kode: «ta med reisen hjem». | V8, V9, V10 |
+| **0:00–2:00** | **Tidsreisen 1990 → 2016** | Lyset av. Svart skjerm, bare `C:\>_` blinker og harddisken knaser. Du skriver `WIN`, får opp et skrivebord i 3.11-stil og dobbeltklikker «AI.EXE»: *«Bad command or file name»*. Så går det rett over i **ett minutt med bare bilder og lyd**: DOS → modem → Nokia → smarttelefon → Go-partiet i 2016. Nesten ingen snakking. | V1 |
+| **2:00–4:30** | **Hva ER AI?** | Kort og enkelt: «autofullfør på steroider», et nevralt nettverk animert live. **Én runde «gjett neste ord»** på mobilene. | V2 |
+| **4:30–7:30** | **2022–2026: Eksplosjonen** | **Samme motiv** fra modeller i 2015 → 2022 → 2026. **Quiz: «AI eller ekte?»** (4 bilder, poengtavle live). | V3 |
+| **7:30–11:00** | **Dette jobber jeg med** | Spinder-promo + 1–2 av dine andre prosjekter. **Live:** du ber Claude bygge noe på 60 sek. | V4 |
+| **11:00–15:00** | **FINALEN** | (1) Film der **de 8 vennene** reiser gjennom epokene. (2) Din **digitale tvilling** holder avslutningen. (3) Vennene roper en idé som lages live. QR-kode: «ta med reisen hjem». | V5, V6, V7 |
 
 ---
 
 ## C. VIDEOLISTE MED TIDSRAMMER
 
-Videomodeller lager typisk 5–10 sek per klipp; lengre filmer lages som **kjeder av klipp** med samme stil og karakterer.
+Videomodeller lager typisk 5–10 sek per klipp. Lengre filmer lages derfor som **kjeder av klipp** med samme stil og samme personer.
 
 | # | Navn | Lengde | Oppbygging | Innhold (kort prompt) |
 |---|---|---|---|---|
-| **V1** | Oppstart | **20 s** | 2 × 10 s | Mørkt gutterom 1992, CRT-skjerm slås på, støv i lyset, `C:\>` blinker. Makro på tastatur. |
-| **V2** | Diskettenes tid | **30 s** | 4 × 7–8 s | 486-PC, diskettebunke, installasjon «disk 3 av 12», vinter utenfor vinduet, VHS-filter. |
-| **V3** | Modemet synger | **25 s** | 3 × 8 s | Modem-lys blinker, nettside laster linje for linje, MSN-pling, Nokia på nattbordet. |
-| **V4** | Lys i lomma | **20 s** | 2 × 10 s | Match-cut: Nokia → smarttelefon-lys på et ansikt; skyer av data over byen. |
-| **V5** | Hva er AI? | **30 s** | 3 × 10 s | Et bibliotek med all menneskelig tekst som løser seg opp til lyspartikler og bygger en glødende hjerne av nettverk. |
-| **V6** | 2015 → 2026 | **20 s** | samme prompt, 3 generasjoner | Én scene («en elg på ski over Bergen i solnedgang») vist med eldre vs. dagens modeller. |
-| **V7** | Spinder-promo | **20 s** | 3 × 7 s | Profesjonell reklamefilm for Spinder med den nye logoen. |
-| **V8** | **Vennegjengen gjennom tiden** ⭐ | **60 s** | 8 × 7–8 s | De 8 vennene (fra egne foto, med samtykke) i hver sin epoke: LAN-party 1996, MSN 2003, … ender samlet i 2026 under nordlys. |
-| **V9** | Digital tvilling | **30 s** | 1–3 klipp + stemmeklon | Deg selv, i studio-lys, sier avslutningen med *din* stemme. |
-| **V10** | Live fra salen | **5–8 s** | genereres på stedet | Vennene roper en idé → bilde + kort video på ~2 min. |
-| | **Bakgrunnsmusikk** | 35 min | 6 spor | Én tittelmelodi + epokevarianter (chiptune → synth → orkester). |
+| **V1** | **Reisen 1990 → 2016** | **60 s** | 8 × 7–8 s, glidende overganger | Gutterom 1992 med CRT-skjerm og støv i lyset → disketter og «disk 3 av 12» → modemlys og en nettside som laster linje for linje → MSN-pling og Nokia på nattbordet → Nokia som blir til en smarttelefon som lyser opp et ansikt → et brett med Go-brikker der en maskin vinner. Markøren `_` går igjen gjennom hele klippet. |
+| **V2** | Hva er AI? | **20 s** | 2 × 10 s | Et bibliotek med all menneskelig tekst løser seg opp i lyspartikler og bygger en glødende hjerne av nettverk. |
+| **V3** | 2015 → 2026 | **15 s** | samme motiv, 3 generasjoner | «En elg på ski over Bergen i solnedgang», laget med eldre modeller og med dagens. |
+| **V4** | Spinder-promo | **20 s** | 3 × 7 s | Reklamefilm for Spinder med den nye logoen. |
+| **V5** | **Vennegjengen gjennom tiden** ⭐ | **60 s** | 8 × 7–8 s | De 8 vennene (fra egne foto, med samtykke) i hver sin epoke: LAN-party 1996, MSN 2003 osv. De ender samlet i 2026 under nordlyset. |
+| **V6** | Digital tvilling | **30 s** | 1–3 klipp + stemmeklon | Deg selv i studiolys som sier avslutningen med *din* stemme. |
+| **V7** | Live fra salen | **5–8 s** | lages på stedet | Vennene roper en idé → bilde og kort video på ca. 2 min. |
+| | **Musikk** | 15 min | 2 spor | Et tittelspor som går fra chiptune til synth, og et orkesterspor til finalen. |
 
-**Total ferdigprodusert video: ca. 4 min 15 s** (+ live-generering). Resten er interaktiv presentasjon – det holder tempoet oppe.
+**Ferdige videoer til sammen: ca. 3 min 25 s** (+ live-generering). Det blir nesten en fjerdedel av tiden, og begynnelsen er nesten bare bilder og lyd.
 
 ---
 
@@ -93,7 +87,7 @@ Videomodeller lager typisk 5–10 sek per klipp; lengre filmer lages som **kjede
 | Behov | Verktøy |
 |---|---|
 | Selve presentasjonen | `frontend-design` + `web-animation-design` + Claude Artifacts (privat lenke, kjører på TV/projektor) |
-| Live-quiz og «gjett neste ord» på mobilene | Claude Artifacts med database (vennene scanner QR-kode) |
+| Quiz og «gjett neste ord» på mobilene | Claude Artifacts med database (vennene scanner QR-kode) |
 | Video (V1–V10) | **Higgsfield** (Seedance/Kling/Veo m.fl.), `seedance-manual-chain` for kjedefilmen V8 |
 | Bilder, epoke-sammenligning | Higgsfield, OpenArt, PicX (ulike modeller = viser utviklingen) |
 | Stemmeklon + lyd/musikk | Higgsfield `create_voice` / `generate_audio` / lydeffekter |
@@ -122,7 +116,6 @@ Videomodeller lager typisk 5–10 sek per klipp; lengre filmer lages som **kjede
 3. **10–30 sek opptak av deg** som snakker (til stemmeklon) + 2–3 gode bilder av deg (digital tvilling).
 4. **Dato, skjerm og lyd:** TV eller projektor? Høyttalere?
 5. **Budsjett for kreditter:** Jeg henter pris-estimat fra Higgsfield før jeg genererer noe.
-6. **Lengde:** OK med ~35 min, eller kortere?
 
 ## G. NESTE STEG ETTER GODKJENNING
 
