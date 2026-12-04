@@ -88,7 +88,7 @@ Videomodeller lager typisk 5–10 sek per klipp. Lengre filmer lages derfor som 
 |---|---|
 | Selve presentasjonen | `frontend-design` + `web-animation-design` + Claude Artifacts (privat lenke, kjører på TV/projektor) |
 | Quiz og «gjett neste ord» på mobilene | Claude Artifacts med database (vennene scanner QR-kode) |
-| Video (V1–V10) | **Higgsfield** (Seedance/Kling/Veo m.fl.), `seedance-manual-chain` for kjedefilmen V8 |
+| Video (V1–V7) | **OpenArt** (Veo 3.1, Kling 4.0, Wan 3.0) for V1–V5 + V7; **Higgsfield** for digital tvilling V6 og reserve |
 | Bilder, epoke-sammenligning | Higgsfield, OpenArt, PicX (ulike modeller = viser utviklingen) |
 | Stemmeklon + lyd/musikk | Higgsfield `create_voice` / `generate_audio` / lydeffekter |
 | Klipping og ferdigstilling | Higgsfield Editing Room |
@@ -109,17 +109,48 @@ Videomodeller lager typisk 5–10 sek per klipp. Lengre filmer lages derfor som 
 
 ---
 
+## H. KREDITTBUDSJETT – OPENART (saldo: 9 326 kreditter, Plus)
+
+Prisene er hentet fra OpenArt 4. des. 2026 og gjelder 16:9. Pris per sekund ved 1080p:
+
+| Modell | Kreditter/sek | Bruk |
+|---|---|---|
+| **Veo 3.1 (fast, 1080p, med lyd)** | **40** | Hovedmodellen: best kvalitet for prisen. Klipp på 8 sek. |
+| Wan 3.0 (1080p) | 80 | 30 sek i ett opptak, uten skjøter. Reserve til V1. |
+| Kling 4.0 Omni (720p / 1080p) | 75 / 115 | Samme personer i alle klippene. Brukes bare hvis Veo ikke klarer å holde vennene like. |
+| Seedance 2.5 (1080p) | ~320 | ❌ For dyr til dette. |
+| MiniMax H3 Swift (480p) | 8 | Billige testklipp og live-klippet V7. |
+| Kling Image 4.0 (2K) | 32–34 per bilde | Startbilder til videoene, slik at alle klippene får samme stil. |
+
+**Plan (bilde → video for å holde stilen lik):**
+
+| Video | Oppsett | Kreditter |
+|---|---|---|
+| V1 Reisen (60 s) | 8 startbilder + 8 × 8 s Veo | ≈ 2 820 |
+| V2 Hva er AI (20 s) | 3 × 8 s Veo (kuttes til 20 s) | ≈ 960 |
+| V3 2015 → 2026 | Bilder i gammel og ny stil + 1 × 8 s Veo | ≈ 420 |
+| V4 Spinder (20 s) | Logo som startbilde + 3 × 8 s Veo | ≈ 1 000 |
+| V5 Vennefilm (60 s) | 8 bilder av vennene (fra foto) + 8 × 8 s Veo | ≈ 2 830 |
+| V7 Live | MiniMax Swift 6 s | ≈ 50 |
+| **Sum** | | **≈ 8 080** |
+| Buffer til nye forsøk | | ≈ 1 250 |
+
+**Fordeling mellom tjenestene:**
+- **OpenArt:** V1–V5 og V7.
+- **Higgsfield:** din digitale tvilling V6 (stemmeklon og leppesynk), musikken og ekstra forsøk når OpenArt-bufferen er brukt opp.
+- **Testing:** Alle prompter testes først med MiniMax Swift (≈ 50 kreditter per klipp) før de lages i full kvalitet. Det sparer mange kreditter.
+
 ## F. DET JEG TRENGER FRA DEG
 
 1. **Hva jobber du med?** Spinder fant jeg i repoet – hvilke andre prosjekter/eksempler skal med (skjermbilder, lenker, kort beskrivelse)?
 2. **Bilder av de 8 vennene** + bekreft at alle er OK med å bli brukt i AI-video (viktig!). Navn og gjerne 1–2 indre vitser.
 3. **10–30 sek opptak av deg** som snakker (til stemmeklon) + 2–3 gode bilder av deg (digital tvilling).
 4. **Dato, skjerm og lyd:** TV eller projektor? Høyttalere?
-5. **Budsjett for kreditter:** Jeg henter pris-estimat fra Higgsfield før jeg genererer noe.
+5. **Budsjett:** Se seksjon H. OK å bruke ca. 8 000 OpenArt-kreditter? Og hvor mye på Higgsfield?
 
 ## G. NESTE STEG ETTER GODKJENNING
 
-1. Pris-estimat på alle videoer → du godkjenner budsjettet.
+1. Du godkjenner budsjettet i seksjon H. Jeg tester promptene billig først.
 2. Presentasjonsskjelett (HTML) med alle kapitler og plassholdere → du ser og gir tilbakemelding.
 3. Generere V1–V7 → gjennomgang.
 4. Vennefilm V8 + digital tvilling V9 når bilder/samtykke er på plass.
