@@ -66,21 +66,21 @@ Tempoet er høyt: alt skal vise **raskt** hva som er mulig.
 
 ---
 
-## C. VIDEOLISTE MED TIDSRAMMER
+## C. BILDER FØRST – VIDEO MAKS 10 SEKUNDER
 
-| # | Navn | Lengde | Oppbygging | Innhold (kort prompt) |
-|---|---|---|---|---|
-| **V1** | **Reisen 1990 → 2016** | **60 s** | 8 × 8 s | Gutterom 1992 med CRT-skjerm → disketter → modemlys → MSN og Nokia → smarttelefon-lys på et ansikt → et brett med Go-brikker. Markøren `_` går igjen gjennom hele klippet. |
-| **V2** | Hva er AI? | **20 s** | 3 × 8 s, kuttes | Et bibliotek av tekst som løser seg opp i lys og bygger en glødende hjerne av nettverk. |
-| **V3** | 2015 → 2026 | **15 s** | bilder + 1 × 8 s | «En elg på ski over Bergen i solnedgang», laget med eldre modeller og med dagens. |
-| **V4** | Spinder-promo | **20 s** | 3 × 8 s | Reklamefilm med den nye logoen. |
-| **V5** | **Vennegjengen gjennom tiden** ⭐ | **45 s** | 6 × 8 s | **4–5 venner** (fra egne foto, samtykke er gitt): LAN-party 1996, MSN 2003, smarttelefon 2012 … De ender samlet under nordlyset i 2026. |
-| **V6** | Digital tvilling | **30 s** | stemmeklon + leppesynk | Du selv sier avslutningen med din egen stemme. |
-| **V7** | Live fra salen | **5–8 s** | lages på stedet | En idé fra vennene blir til et bilde og en kort video på ca. 2 min. |
+**Prinsipp:** Det er *presentasjonen* som skal imponere, ikke filmene. Hver scene starter som et **stillbilde**. Bildet får liv i presentasjonen med parallakse, zoom, partikler og lyd, og det koster ingen kreditter. Bare de 6–7 største øyeblikkene blir video, **maks 10 sek hver**.
 
-**Skjermopptak av nettsidene og appene** lager jeg gratis med en nettleser som scroller automatisk. Det koster ingen AI-kreditter.
+| # | Video | Lengde | Laget fra |
+|---|---|---|---|
+| V1 | CRT-skjermen slås på, `C:\>_` blinker | 8 s | Eksempelbilde 1 |
+| V2 | Biblioteket løses opp og blir til AI-hjernen | 8 s | Eksempelbilde 3 |
+| V3 | Elgen kjører på ski over Bergen («2026: nå blir det også video») | 8 s | Eksempelbilde 4 |
+| V4 | Spinder-logoen får liv | 8 s | Logo |
+| V5 | Vennene under nordlyset | 8–10 s | Bilder av vennene |
+| V6 | Digital tvilling | 10 s | Bilde og stemme av deg (Higgsfield) |
+| V7 | Live fra salen | 6 s | Idé fra vennene |
 
-**Ingen egen sang.** Lyden kommer fra videomodellen (Veo lager lyd selv) og fra lydeffekter i hver epoke.
+**Totalt ca. 1 minutt video.** Alt annet er bilder, skjermopptak og live-demoer.
 
 ---
 
@@ -90,7 +90,7 @@ Tempoet er høyt: alt skal vise **raskt** hva som er mulig.
 |---|---|
 | Selve presentasjonen | `frontend-design` + `web-animation-design` + Claude Artifacts (privat lenke, kjører på TV/projektor) |
 | Quiz og «gjett neste ord» på mobilene | Claude Artifacts med database (vennene scanner QR-kode) |
-| Video (V1–V7) | **OpenArt** (Veo 3.1, Kling 4.0, Wan 3.0) for V1–V5 + V7; **Higgsfield** for digital tvilling V6 og reserve |
+| Bilder → korte videoer (maks 10 s) | **OpenArt**: Kling Image 4.0 (bilder) og Veo 3.1 (video). **Higgsfield** til den digitale tvillingen V6. |
 | Bilder, epoke-sammenligning | Higgsfield, OpenArt, PicX (ulike modeller = viser utviklingen) |
 | Stemmeklon + lydeffekter | Higgsfield `create_voice` / lydeffekter |
 | Agent-demo | **Hermes Agent** (kjører hos deg), styrt live fra presentasjonen |
@@ -112,36 +112,18 @@ Tempoet er høyt: alt skal vise **raskt** hva som er mulig.
 
 ---
 
-## H. KREDITTBUDSJETT – OPENART (saldo: 9 326 kreditter, Plus)
+## H. KREDITTBUDSJETT – OPENART (maks ca. 2 000 av 9 326)
 
-Prisene er hentet fra OpenArt 4. des. 2026 og gjelder 16:9. Pris per sekund ved 1080p:
-
-| Modell | Kreditter/sek | Bruk |
+| Post | Oppsett | Kreditter |
 |---|---|---|
-| **Veo 3.1 (fast, 1080p, med lyd)** | **40** | Hovedmodellen: best kvalitet for prisen. Klipp på 8 sek. |
-| Wan 3.0 (1080p) | 80 | 30 sek i ett opptak, uten skjøter. Reserve til V1. |
-| Kling 4.0 Omni (720p / 1080p) | 75 / 115 | Samme personer i alle klippene. Brukes bare hvis Veo ikke klarer å holde vennene like. |
-| Seedance 2.5 (1080p) | ~320 | ❌ For dyr til dette. |
-| MiniMax H3 Swift (480p) | 8 | Billige testklipp og live-klippet V7. |
-| Kling Image 4.0 (2K) | 32–34 per bilde | Startbilder til videoene, slik at alle klippene får samme stil. |
+| Eksempelbilder (runde 1, ferdig) | 6 × Kling Image 4.0, 2K | ≈ 192 |
+| Flere bilder og nye forsøk | ca. 10 × 32 | ≈ 320 |
+| Bilder av vennene (fra foto) | 5 × 34 | ≈ 170 |
+| Videoklipp V1–V5 | 5 × 8 s Veo 3.1 fast 1080p | ≈ 1 600 |
+| Live-klipp V7 | MiniMax Swift 6 s | ≈ 50 |
+| **Sum** | | **≈ 2 300** |
 
-**Plan (bilde → video for å holde stilen lik):**
-
-| Video | Oppsett | Kreditter |
-|---|---|---|
-| V1 Reisen (60 s) | 8 startbilder + 8 × 8 s Veo | ≈ 2 820 |
-| V2 Hva er AI (20 s) | 3 × 8 s Veo (kuttes til 20 s) | ≈ 960 |
-| V3 2015 → 2026 | Bilder i gammel og ny stil + 1 × 8 s Veo | ≈ 420 |
-| V4 Spinder (20 s) | Logo som startbilde + 3 × 8 s Veo | ≈ 1 000 |
-| V5 Vennefilm (45 s, 4–5 venner) | 5–6 bilder av vennene + 6 × 8 s Veo | ≈ 2 120 |
-| V7 Live | MiniMax Swift 6 s | ≈ 50 |
-| **Sum** | | **≈ 7 370** |
-| Buffer til nye forsøk | | ≈ 1 950 |
-
-**Fordeling mellom tjenestene:**
-- **OpenArt:** V1–V5 og V7.
-- **Higgsfield:** din digitale tvilling V6 (stemmeklon og leppesynk) og ekstra forsøk når OpenArt-bufferen er brukt opp.
-- **Testing:** Alle prompter testes først med MiniMax Swift (≈ 50 kreditter per klipp) før de lages i full kvalitet. Det sparer mange kreditter.
+Videoene lages **først når du har godkjent bildet de bygger på.** Ingen video lages uten at du har sett startbildet.
 
 ## F. DET JEG TRENGER FRA DEG
 
