@@ -1,6 +1,8 @@
 # «Fra C:\> til AI» – presentasjon med Nova
 
 ## Start (på maskinen som er koblet til TV-en)
+
+**Enklest på Mac:** dobbeltklikk `Start presentasjon.command` i denne mappa. Den starter serveren og åpner presentasjonen i Chrome. Første gang: høyreklikk → Åpne, hvis macOS spør.
 1. Installer Node 18 eller nyere.
 2. I denne mappa: `node server.js`
 3. Åpne **http://localhost:8080** i Chrome og trykk **F** for fullskjerm.
