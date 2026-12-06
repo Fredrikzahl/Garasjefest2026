@@ -293,9 +293,10 @@ body.standby #cohost-dock,body.standby #hud,body.standby #progress-bar{opacity:0
 #robot .lead{grid-row:3}
 #robot .lead{max-width:30ch;font-size:clamp(22px,2.1vw,40px)}
 #robot .btns{grid-row:4;align-self:start}
-#robot .frame{grid-column:2;grid-row:1/5;height:min(84vh,860px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 70px rgba(166,107,255,.25);display:none}
-#robot .frame iframe{width:100%;height:100%;border:0;background:#fff}
-#robot.embed .frame{display:block}
+/* sluttvideoen i en «mobil», som på scene 11 */
+#robot .frame{grid-column:2;grid-row:1/5;height:min(84vh,860px);aspect-ratio:9/19;border-radius:2.6em;padding:.8em;background:#0b0e16;border:2px solid #2a3145;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 80px rgba(166,107,255,.3)}
+#robot .frame .screen{position:relative;width:100%;height:100%;border-radius:1.9em;overflow:hidden;background:linear-gradient(160deg,#2a1c48,#1c2a48);display:grid;place-items:center;color:#cfd6ea;font-weight:600;text-align:center;padding:1em}
+#robot .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 #robot a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 body.portraits-open #nova-pip{opacity:0;pointer-events:none}
 #crt-off{position:fixed;inset:0;z-index:90;pointer-events:none;display:none;background:#000}
@@ -647,8 +648,8 @@ Medprogramleder: Nova.
   <div class="box">
     <h2>Hun tuller ikke.</h2>
     <p class="lead">Dette er ikke science fiction lenger. Se selv.</p>
-    <div class="frame"></div>
-    <div class="btns"><a class="btn" id="robot-link" href="#" target="_blank" rel="noopener">Se videoen på Instagram</a><button class="btn ghost" type="button" id="robot-close">Lukk</button></div>
+    <div class="frame"><div class="screen">Videoen spilles når presentasjonen kjøres lokalt</div></div>
+    <div class="btns"><button class="btn ghost" type="button" id="robot-close">Lukk</button></div>
   </div>
 </div>
 <div id="crt-off" aria-hidden="true"><i></i></div>
@@ -880,11 +881,11 @@ addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;
 // Videoen som vises rett etter Novas siste film (Instagram-reel)
 const END_REEL='DgfAOD_pXPY';
 const END_REEL_URL='https://www.instagram.com/reel/'+END_REEL+'/';
-const robotEl=$('#robot');$('#robot-link').href=END_REEL_URL;
+const robotEl=$('#robot');
 const canEmbed=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-function showRobot(on=true){if(on===robotEl.classList.contains('open'))return;robotEl.classList.toggle('open',on);robotEl.setAttribute('aria-hidden',!on);const fr=robotEl.querySelector('.frame');
+function showRobot(on=true){if(on===robotEl.classList.contains('open'))return;robotEl.classList.toggle('open',on);robotEl.setAttribute('aria-hidden',!on);const fr=robotEl.querySelector('.frame .screen');
   if(on&&canEmbed){robotEl.classList.add('embed');fr.innerHTML=`<iframe src="${END_REEL_URL}embed/" title="Videoen fra Instagram" allow="autoplay; encrypted-media; fullscreen; clipboard-write" allowfullscreen scrolling="no"></iframe>`;setReelMute(true)}
-  if(!on){fr.innerHTML='';setReelMute(false)}}
+  if(!on){const f=fr.querySelector('iframe');if(f)f.remove();setReelMute(false)}}
 $('#robot-close').addEventListener('click',()=>showRobot(false));
 function startFinale(){
   if(finaleOn)return;finaleOn=true;novaOverride=true;pip.classList.add('finale-breakout');document.body.classList.add('finale');updatePip();setCaption(OUTRO);
