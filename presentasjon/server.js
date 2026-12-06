@@ -3,6 +3,8 @@
 //   POST /session      → midlertidig Realtime-nøkkel (client_secret) for WebRTC
 //   POST /api/mission  → agentoppdrag med ekte nettsøk (OpenAI Responses API + web_search)
 //   POST /api/image    → live AI-bilde fra en idé i salen (OpenAI Images)
+//   POST /api/jarvis   → Jarvis, assistent nr. 2: kort svar fra OpenAI med butler-personlighet
+//   POST /api/tts      → Jarvis' stemme fra ElevenLabs (mp3)
 // Start:  node server.js      (Node 18+, ingen avhengigheter)
 // Åpne:   http://localhost:8080
 const http = require('http');
@@ -15,6 +17,9 @@ const ROOT = __dirname;
 const RT_MODEL = process.env.REALTIME_MODEL || 'gpt-realtime';
 const MISSION_MODEL = process.env.MISSION_MODEL || 'gpt-4.1';
 const IMAGE_MODEL = process.env.IMAGE_MODEL || 'gpt-image-1';
+const JARVIS_MODEL = process.env.JARVIS_MODEL || 'gpt-4.1';
+const ELEVEN_DEFAULT_VOICE = process.env.ELEVENLABS_VOICE_ID || 'JBFqnCBsd6RMkjVDRZzb'; // «George», britisk
+const ELEVEN_MODEL = process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2';
 const OPENAI = 'https://api.openai.com/v1';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -131,6 +136,55 @@ async function handleImage(req, res) {
   return send(res, 200, { image: d.b64_json ? `data:image/png;base64,${d.b64_json}` : d.url });
 }
 
+// Jarvis: en tørrvittig britisk butler-AI, Novas kollega på scenen
+const JARVIS_PERSONA = 'Du er JARVIS, en tørrvittig, høflig britisk butler-AI med perfekt norsk og et snev av britisk formalitet. ' +
+  'Du er assistent nummer to på en garasjefest hos Marko i Tromsø, der verten (som du kaller «sir») holder presentasjonen «Fra C:\\> til AI». ' +
+  'Kollegaen din er Nova, den sjarmerende AI-medprogramlederen. Dere har en vennlig rivalisering: hun er varm og flørtete, du er tørr, presis og underspilt morsom. ' +
+  'Svar alltid på norsk, maks 2 korte setninger, egnet til å leses høyt. Ingen lister, ingen emojier, ingen lenker. Ikke dikt opp fakta om gjestene. ' +
+  `Dagens dato er ${new Date().toLocaleDateString('nb-NO')}.`;
+
+async function handleJarvis(req, res) {
+  const body = await readBody(req);
+  const key = keyOf(body);
+  const prompt = String(body.prompt || '').slice(0, 1500);
+  if (!key) return send(res, 400, { error: 'Mangler OpenAI-nøkkel' });
+  if (!prompt) return send(res, 400, { error: 'Tomt spørsmål' });
+  const history = Array.isArray(body.history) ? body.history.slice(-8)
+    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+    .map(m => ({ role: m.role, content: m.content.slice(0, 800) })) : [];
+  const r = await openai('/responses', key, { model: JARVIS_MODEL, instructions: JARVIS_PERSONA,
+    input: [...history, { role: 'user', content: prompt }], max_output_tokens: 160 });
+  if (!r.ok) {
+    console.error('Jarvis-feil', r.status, r.json);
+    return send(res, 502, { error: (r.json.error && r.json.error.message) || 'Jarvis svarte ikke' });
+  }
+  return send(res, 200, { text: parseResponse(r.json).output.trim() });
+}
+
+// ElevenLabs: tekst inn, mp3 ut. Nøkkelen kommer fra nettleseren eller ELEVENLABS_API_KEY.
+async function handleTTS(req, res) {
+  const body = await readBody(req);
+  const key = body.elevenKey || process.env.ELEVENLABS_API_KEY || '';
+  const text = String(body.text || '').slice(0, 1200);
+  if (!key) return send(res, 400, { error: 'Mangler ElevenLabs-nøkkel' });
+  if (!text) return send(res, 400, { error: 'Tom tekst' });
+  const voice = String(body.voiceId || '').replace(/[^A-Za-z0-9]/g, '') || ELEVEN_DEFAULT_VOICE;
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`, {
+    method: 'POST',
+    headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+    body: JSON.stringify({ text, model_id: body.modelId || ELEVEN_MODEL, voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.25 } }),
+  });
+  if (!r.ok) {
+    const detail = await r.text();
+    console.error('ElevenLabs-feil', r.status, detail.slice(0, 300));
+    let msg = 'Stemmen feilet'; try { const j = JSON.parse(detail); msg = (j.detail && (j.detail.message || j.detail)) || msg; } catch {}
+    return send(res, 502, { error: String(msg).slice(0, 200) });
+  }
+  const buf = Buffer.from(await r.arrayBuffer());
+  res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': buf.length, 'Cache-Control': 'no-store' });
+  res.end(buf);
+}
+
 function serveStatic(req, res) {
   const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const file = path.normalize(path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath));
@@ -157,6 +211,8 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && req.url === '/session') return await handleSession(req, res);
     if (req.method === 'POST' && req.url === '/api/mission') return await handleMission(req, res);
     if (req.method === 'POST' && req.url === '/api/image') return await handleImage(req, res);
+    if (req.method === 'POST' && req.url === '/api/jarvis') return await handleJarvis(req, res);
+    if (req.method === 'POST' && req.url === '/api/tts') return await handleTTS(req, res);
     if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res);
     res.writeHead(405); res.end();
   } catch (e) {

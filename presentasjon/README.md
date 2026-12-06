@@ -14,7 +14,7 @@ Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup 
 
 ## Taster
 → / mellomrom: neste · ←: forrige · F: fullskjerm · hold V: snakk · M: musikk · N: vis/skjul Nova · B: backup
-**Y** på scene 17: vis/skjul sluttvideoen (Instagram) · **S**: Novas sjarmemodus av/på (flørtende, men stueren; på som standard, kan slås av midt i samtalen) · **P** på scene 15: første trykk viser vennene i dag, andre trykk ruller inn epokeportrettene, tredje lukker.
+**Y** på scene 17: vis/skjul sluttvideoen (Instagram) · hold **J**: snakk med Jarvis · **S**: Novas sjarmemodus av/på (flørtende, men stueren; på som standard, kan slås av midt i samtalen) · **P** på scene 15: første trykk viser vennene i dag, andre trykk ruller inn epokeportrettene, tredje lukker.
 
 ## Det som skjer i presentasjonen
 - **Musikken bytter selv** med en myk overgang og blir mer moderne utover: 90-tall (ventebilde, scene 1–2) → arkade i 90-talls fightingspill-stil (3–6) → synthwave (7–10) → moderne house (11–13) → trailer med 808-trommer under live-oppdraget (14) → house (15–16) → finale (17). Planen ligger i `MUSIC_PLAN` i index.html. Velger du eller Nova et bestemt spor, slutter den å bytte selv. **M** stopper, og neste **M** starter riktig spor og automatikken igjen.
@@ -26,6 +26,7 @@ Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup 
 - **Tekstscenene:** et levende nevralt nettverk pulserer i bakgrunnen.
 - **Scene 15:** V5 (gjengen snur seg under nordlyset) og så V6 (de jubler) når du trykker videre.
 - **Scene 16:** idéen fra salen blir et *ekte* AI-bilde, levert av `/api/image`. Mens modellen jobber, vises støy, og bildet avsløres fra grov støy til skarpt, slik diffusjonsmodeller faktisk jobber. Tar ca. 15–40 s. **B** viser et ferdig backup-klipp (merket som backup).
+- **Jarvis**, assistent nr. 2: en blå lyskule over Nova, en tørrvittig britisk butler-AI. **Hold J** og snakk (norsk talegjenkjenning, bare i Chrome), slipp, så svarer han høyt. Klikk på kula, eller slipp J uten å si noe, så presenterer han seg. Nova kan også spørre ham («Nova, hva sier Jarvis?»), og da svarer han før hun kommenterer. Svarene lages med OpenAI-nøkkelen. Stemmen kommer fra ElevenLabs når du legger inn ElevenLabs-nøkkelen under ⚙️ (valgfri stemme-ID; standard er «George», britisk). Uten ElevenLabs-nøkkel bruker han nettleserens stemme. Musikken dempes mens han snakker.
 - **Nova** står som et lite vindu nede til høyre, og tekst og innhold holder seg unna henne. Hun skjules mens vennebildene vises.
 - **Scene 17:** Nova bryter ut av rammen, midt på skjermen, og sier avslutningsreplikken (nova_outro.mp4, med lyd). DOS-teksten og undertekstene skjules så ingenting ligger over filmen.
 - **Rett etter Nova-filmen:** «Hun tuller ikke. Dette er ikke science fiction lenger.» Ved siden av vises Instagram-reelen (instagram.com/reel/DgfAOD_pXPY). Kjører du lokalt med `node server.js`, bygges den inn i presentasjonen og musikken dempes; trykk play i videoen. Ellers vises en knapp til Instagram. Bytt video ved å endre `END_REEL` i index.html. → eller **Y** lukker.

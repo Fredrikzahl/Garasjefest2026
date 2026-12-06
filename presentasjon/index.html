@@ -41,6 +41,17 @@ h2{font-size:clamp(36px,4.6vw,88px)}
 .card strong{display:block;font-size:clamp(22px,2.1vw,40px);font-weight:600;line-height:1.15}
 .card span{display:block;color:#c3cadb;font-size:clamp(16px,1.25vw,24px);margin-top:.8vh}
 
+/* ---------- Jarvis: assistent nr. 2 (kule over Nova) ---------- */
+#jarvis{--js:clamp(96px,7vw,140px);--nw:clamp(170px,12.5vw,250px);position:fixed;z-index:41;width:var(--js);height:var(--js);right:calc(1.6vw + (var(--nw) - var(--js))/2);bottom:calc(6vh + var(--nw)*1.25 + 2.4vh);cursor:pointer;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+#jarvis canvas{width:100%;height:100%;display:block;border-radius:50%}
+#jarvis .jl{position:absolute;left:50%;bottom:-.3em;transform:translateX(-50%);font:700 clamp(10px,.7vw,13px)/1 JetBrains Mono,monospace;letter-spacing:.22em;color:#9fdcff;text-shadow:0 0 12px rgba(80,170,255,.8);white-space:nowrap}
+#jarvis.listening .jl{color:#ff8a8a;text-shadow:0 0 12px rgba(255,80,80,.8)}
+#jarvis-caption{position:absolute;right:calc(100% + 1.2vw);top:50%;transform:translateY(-50%) translateX(10px);width:max-content;max-width:min(34vw,560px);padding:.75em 1em;border-radius:14px 14px 4px 14px;background:rgba(8,16,34,.86);border:1px solid rgba(110,180,255,.45);box-shadow:0 0 40px rgba(60,140,255,.25);backdrop-filter:blur(10px);color:#e8f2ff;font-size:clamp(15px,1.15vw,22px);line-height:1.35;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+#jarvis-caption.on{opacity:1;transform:translateY(-50%)}
+#jarvis-caption b{display:block;font:700 .7em/1 JetBrains Mono,monospace;letter-spacing:.18em;color:#7cc4ff;margin-bottom:.45em}
+body:not(.pip-on) #jarvis,body.portraits-open #jarvis,body.finale #jarvis,body.standby #jarvis{opacity:0;transform:scale(.6);pointer-events:none}
+body.jarvis-active #jarvis{opacity:1;transform:none;pointer-events:auto}
+
 /* ---------- 11 · ProSale: selgeren på steroider ---------- */
 .scene[data-scene="11"] .sites,.boost,.market{transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
 .boost,.market{position:absolute;inset:0;z-index:2;padding:8vh 6vw 12vh;opacity:0;transform:translateY(5vh);pointer-events:none}
@@ -617,6 +628,12 @@ Medprogramleder: Nova.
   <div id="nova-caption"></div>
 </div>
 <audio id="nova-audio" autoplay></audio>
+<!-- Jarvis -->
+<div id="jarvis" role="button" tabindex="0" aria-label="Jarvis, assistent nummer to. Hold J for å snakke med ham.">
+  <canvas id="jarvis-orb" width="280" height="280"></canvas>
+  <span class="jl">JARVIS</span>
+  <div id="jarvis-caption" aria-live="polite"></div>
+</div>
 
 <div id="cohost-dock">
   <button class="dock-btn" type="button" id="settings-btn" aria-label="Innstillinger">⚙️</button>
@@ -639,7 +656,7 @@ Medprogramleder: Nova.
 <div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="set-title">
   <div class="modal">
     <h3 id="set-title">Koble til Nova</h3>
-    <p>Nøkkelen lagres bare i denne nettleseren (localStorage) og sendes kun til din egen server (<code>/session</code>, <code>/api/mission</code> og <code>/api/image</code>).</p>
+    <p>Nøkkelen lagres bare i denne nettleseren (localStorage) og sendes kun til din egen server, som videresender dem til OpenAI og ElevenLabs.</p>
     <label for="api-key">OpenAI API-nøkkel</label>
     <input id="api-key" type="password" autocomplete="off" placeholder="sk-…">
     <div class="row">
@@ -648,7 +665,14 @@ Medprogramleder: Nova.
       <button class="btn ghost" type="button" id="close-settings">Lukk</button>
     </div>
     <div id="rt-status">Ikke tilkoblet.</div>
-    <div class="keys"><kbd>→</kbd>/<kbd>Mellomrom</kbd> neste · <kbd>←</kbd> forrige · <kbd>F</kbd> fullskjerm · hold <kbd>V</kbd> snakk · <kbd>M</kbd> musikk · <kbd>N</kbd> Nova · <kbd>P</kbd> vennebilder (to trykk: epoker) · <kbd>B</kbd> backup · <kbd>Y</kbd> sluttvideo (Instagram) · <kbd>S</kbd> Novas sjarmemodus</div>
+    <h3 style="margin-top:3vh">Jarvis' stemme (ElevenLabs)</h3>
+    <p>Valgfritt. Uten nøkkel snakker Jarvis med nettleserens egen stemme. Svarene hans lages med OpenAI-nøkkelen over.</p>
+    <label for="eleven-key">ElevenLabs API-nøkkel</label>
+    <input id="eleven-key" type="password" autocomplete="off" placeholder="sk_…">
+    <label for="eleven-voice">Stemme-ID (tom = «George», britisk)</label>
+    <input id="eleven-voice" type="text" autocomplete="off" placeholder="JBFqnCBsd6RMkjVDRZzb">
+    <div class="row"><button class="btn" type="button" id="jarvis-test">Test Jarvis</button></div>
+    <div class="keys"><kbd>→</kbd>/<kbd>Mellomrom</kbd> neste · <kbd>←</kbd> forrige · <kbd>F</kbd> fullskjerm · hold <kbd>V</kbd> snakk · <kbd>M</kbd> musikk · <kbd>N</kbd> Nova · <kbd>P</kbd> vennebilder (to trykk: epoker) · <kbd>B</kbd> backup · <kbd>Y</kbd> sluttvideo (Instagram) · <kbd>S</kbd> Novas sjarmemodus · hold <kbd>J</kbd> snakk med Jarvis</div>
   </div>
 </div>
 
@@ -700,8 +724,8 @@ function playMusic(track){
 function stopMusic(){if(!musicTrack)return;const a=players[musicTrack];const v0=a.volume,t0=performance.now();
   const f=t=>{const k=Math.min(1,(t-t0)/900);a.volume=v0*(1-k);if(k<1)requestAnimationFrame(f);else a.pause()};requestAnimationFrame(f);musicTrack=null;updatePill()}
 function setVolume(pct){musicBase=Math.max(0,Math.min(1,pct/100));if(musicTrack)fadeMusicTo(ducked?Math.min(musicBase,.065):musicBase,500);updatePill()}
-let pttHeld=false, novaSpeaking=false;
-function refreshDuck(){const want=pttHeld||novaSpeaking;if(want===ducked)return;ducked=want;if(musicTrack&&!reelMuted)fadeMusicTo(ducked?Math.min(musicBase,.065):musicBase,ducked?250:1100);updatePill()}
+let pttHeld=false, novaSpeaking=false, jarvisSpeaking=false, jarvisListening=false;
+function refreshDuck(){const want=pttHeld||novaSpeaking||jarvisSpeaking||jarvisListening;if(want===ducked)return;ducked=want;if(musicTrack&&!reelMuted)fadeMusicTo(ducked?Math.min(musicBase,.065):musicBase,ducked?250:1100);updatePill()}
 
 /* ================= Scene-spesifikt ================= */
 // 1 · Oppstart
@@ -891,6 +915,7 @@ Du styrer presentasjonen med verktøy. Bruk dem med en gang når verten ber om d
 - run_agent_mission når noen ber deg finne ut eller undersøke noe på nettet. Oppsummer så resultatet høyt, kort og konkret.
 - generate_image når noen i salen roper ut en idé til et bilde. Kommenter bildet kort og morsomt når det er ferdig.
 Scener: 1 oppstart, 2 Windows 3.11, 3 1992–2016, 4 den spede begynnelsen, 5 Go 2016, 6 hva er AI, 7 gjett neste ord, 8 eksplosjonen, 9 elgen, 10 AI eller ekte, 11 vertens nettsider og ProSale, og hvordan AI er som anabole steroider for en selger: hele ordrekontoret (tilbud, kontrakter, e-signering, ordrebekreftelser, logistikk, faktura, finansiering, e-post, leadsoppfølging) og automatiske innlegg i sosiale medier som på thegiftbox.no, 12 vertens apper SaleM8 og PlanM8, 13 de fleste bruker AI som chat-kompis, men det er bare toppen av isfjellet, så AI-agenter, 14 live agentoppdrag, 15 neste kapittel med vennebilder, 16 live fra salen, 17 slutt.
+Du har en kollega på scenen: JARVIS, en tørrvittig britisk butler-AI (den blå lyskula over deg). Dere har en vennlig rivalisering. Bruk verktøyet ask_jarvis når verten eller salen vil høre Jarvis, når noen spør «hva sier Jarvis?», eller for en kort, morsom replikkveksling. Når Jarvis har svart, kommenter gjerne svaret hans kort.
 Ikke dikt opp fakta om gjestene. Hvis du ikke vet, si det med humor.`;
 
 // Sjarmemodus (S slår av/på, også midt i samtalen): flørtende og lun, men alltid stueren
@@ -910,6 +935,7 @@ const TOOLS=[
  {type:'function',name:'control_music',description:'Start eller stopp bakgrunnsmusikken.',parameters:{type:'object',properties:{action:{type:'string',enum:['play','stop']},track:{type:'string',enum:['retro90s','arcade','synthwave','house','trailer','finale']}},required:['action']}},
  {type:'function',name:'set_volume',description:'Sett musikkvolumet i prosent (0–100).',parameters:{type:'object',properties:{percent:{type:'integer',minimum:0,maximum:100}},required:['percent']}},
  {type:'function',name:'generate_image',description:'Bytt til scene 16 og lag et ekte AI-bilde live av en idé fra salen. Ta ideen ordrett.',parameters:{type:'object',properties:{idea:{type:'string',description:'Idéen, på norsk.'}},required:['idea']}},
+ {type:'function',name:'ask_jarvis',description:'Spør Jarvis, kollegaen din (britisk butler-AI), og la ham svare høyt med sin egen stemme. Returnerer svaret hans.',parameters:{type:'object',properties:{question:{type:'string',description:'Det du eller verten vil si til Jarvis, på norsk.'}},required:['question']}},
  {type:'function',name:'run_agent_mission',description:'Bytt til scene 14 og kjør et live agentoppdrag med ekte nettsøk. Returnerer resultatet, som du så oppsummerer høyt.',parameters:{type:'object',properties:{prompt:{type:'string',description:'Oppdraget, på norsk.'}},required:['prompt']}}
 ];
 
@@ -1010,11 +1036,108 @@ async function handleTool(name,argStr,call_id){
         const res=await runMission(a.prompt||$('#mission-input').value,{fromNova:true});
         out=res;break}
       case 'generate_image':{$('#idea-input').value=a.idea||'';out=await generate(false);break}
+      case 'ask_jarvis':{if(rt.responseActive)rt.needFollowup=false;const t=await askJarvis(a.question||'',{from:'Nova'});out=t?{ok:true,jarvis_said:t}:{ok:false,error:'Jarvis svarte ikke'};break}
       default:out={ok:false,error:'ukjent verktøy'};
     }
   }catch(e){out={ok:false,error:String(e.message||e)}}
   sendToolOutput(call_id,out);
 }
+
+/* ================= Jarvis: assistent nr. 2 ================= */
+// Hjerne: /api/jarvis (OpenAI). Stemme: /api/tts (ElevenLabs), ellers nettleserens talesyntese.
+// Hold J for å snakke med ham (norsk talegjenkjenning i Chrome). Nova kan spørre ham med verktøyet ask_jarvis.
+const jarvisEl=$('#jarvis'),jarvisCap=$('#jarvis-caption'),orbCv=$('#jarvis-orb'),orbCx=orbCv.getContext('2d');
+const JARVIS_INTRO='Godkveld, sir. JARVIS, til tjeneste. Nova tar seg av sjarmen i kveld, så jeg tar meg av det som faktisk fungerer.';
+let jarvisHistory=[],jarvisBusy=false,jarvisAudio=null,jarvisLevel=0,jarvisAn=null,jarvisAC=null,capT=null;
+const elevenKey=()=>localStorage.getItem('eleven_key')||$('#eleven-key').value.trim();
+const elevenVoice=()=>localStorage.getItem('eleven_voice')||$('#eleven-voice').value.trim();
+function jarvisSay(t,who='JARVIS'){clearTimeout(capT);jarvisCap.innerHTML='';const b=document.createElement('b');b.textContent=who;jarvisCap.append(b,document.createTextNode(t));jarvisCap.classList.toggle('on',!!t)}
+function jarvisHideCap(ms=4500){clearTimeout(capT);capT=setTimeout(()=>jarvisCap.classList.remove('on'),ms)}
+function setJarvisSpeaking(on){jarvisSpeaking=on;document.body.classList.toggle('jarvis-active',on||jarvisListening);refreshDuck()}
+async function speakJarvis(text){
+  text=String(text||'').trim();if(!text)return;
+  jarvisSay(text);
+  const key=elevenKey();
+  if(key){
+    try{
+      const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({elevenKey:key,voiceId:elevenVoice(),text})});
+      if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Stemmen feilet');
+      const url=URL.createObjectURL(await r.blob());
+      if(jarvisAudio){jarvisAudio.pause()}
+      const a=new Audio(url);jarvisAudio=a;
+      try{jarvisAC=jarvisAC||new (window.AudioContext||window.webkitAudioContext)();const src=jarvisAC.createMediaElementSource(a);jarvisAn=jarvisAC.createAnalyser();jarvisAn.fftSize=512;src.connect(jarvisAn);jarvisAn.connect(jarvisAC.destination);jarvisAC.resume()}catch(e){jarvisAn=null}
+      await new Promise(res=>{a.onplaying=()=>setJarvisSpeaking(true);a.onended=a.onerror=a.onpause=()=>res();a.play().catch(res)});
+      URL.revokeObjectURL(url);jarvisAn=null;setJarvisSpeaking(false);jarvisHideCap();return;
+    }catch(e){toast('Jarvis: '+String(e.message||e).slice(0,90)+' Bruker reservestemme.')}
+  }
+  // Reserve: nettleserens stemme
+  await new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='nb-NO';u.rate=1;u.pitch=.85;
+    const v=speechSynthesis.getVoices().find(v=>/^(nb|no|nn)/i.test(v.lang));if(v)u.voice=v;
+    u.onstart=()=>setJarvisSpeaking(true);u.onend=u.onerror=()=>res();speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){res()}});
+  setJarvisSpeaking(false);jarvisHideCap();
+}
+async function askJarvis(question,{from='Verten'}={}){
+  question=String(question||'').trim();
+  if(!question){await speakJarvis(JARVIS_INTRO);return JARVIS_INTRO}
+  if(jarvisBusy)return null;jarvisBusy=true;document.body.classList.add('jarvis-active');
+  jarvisSay('…','JARVIS TENKER');
+  try{
+    const key=localStorage.getItem('openai_rt_key')||$('#api-key').value.trim();
+    const r=await fetch('/api/jarvis',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({apiKey:key,prompt:`${from} sier: ${question}`,history:jarvisHistory})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.text)throw new Error(j.error||'Jarvis svarte ikke');
+    jarvisHistory.push({role:'user',content:`${from} sier: ${question}`},{role:'assistant',content:j.text});jarvisHistory=jarvisHistory.slice(-10);
+    await speakJarvis(j.text);return j.text;
+  }catch(e){
+    const fallback='Beklager, sir. Forbindelsen min er like ustabil som et 14 400-modem i tordenvær.';
+    if(!localStorage.getItem('openai_rt_key'))toast('Jarvis trenger OpenAI-nøkkelen (⚙️).');else toast('Jarvis: '+String(e.message||e).slice(0,100));
+    await speakJarvis(fallback);return fallback;
+  }finally{jarvisBusy=false;if(!jarvisSpeaking&&!jarvisListening)document.body.classList.remove('jarvis-active')}
+}
+// Hold J: lytt (Chrome, norsk). Slipp: Jarvis svarer. Ingenting hørt: han presenterer seg.
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,heard='';
+function jarvisListenStart(){
+  if(jarvisListening||jarvisBusy)return;
+  if(jarvisAudio&&!jarvisAudio.paused)jarvisAudio.pause();try{speechSynthesis.cancel()}catch(e){}
+  jarvisListening=true;heard='';jarvisEl.classList.add('listening');document.body.classList.add('jarvis-active');refreshDuck();jarvisSay('Jeg lytter, sir …','LYTTER');
+  if(!SR){toast('Talegjenkjenning finnes bare i Chrome. Jarvis presenterer seg i stedet.');return}
+  try{rec=new SR();rec.lang='nb-NO';rec.interimResults=true;rec.continuous=true;
+    rec.onresult=ev=>{heard=Array.from(ev.results).map(r=>r[0].transcript).join(' ');jarvisSay(heard,'DU')};
+    rec.onerror=()=>{};rec.start()}catch(e){rec=null}
+}
+function jarvisListenStop(){
+  if(!jarvisListening)return;jarvisListening=false;jarvisEl.classList.remove('listening');refreshDuck();
+  const done=()=>{const q=heard.trim();askJarvis(q)};
+  if(rec){rec.onend=()=>{rec=null;setTimeout(done,50)};try{rec.stop()}catch(e){rec=null;done()}}else done();
+}
+jarvisEl.addEventListener('click',()=>{if(!jarvisBusy&&!jarvisSpeaking)askJarvis('')});
+jarvisEl.addEventListener('keydown',e=>{if(e.key==='Enter')jarvisEl.click()});
+// Den lysende kula: partikler på en kule som puster, og som svulmer med stemmen hans
+const ORB_N=420,orbPts=[];for(let i=0;i<ORB_N;i++){const y=1-2*(i+.5)/ORB_N,r=Math.sqrt(1-y*y),t=i*2.399963;orbPts.push([Math.cos(t)*r,y,Math.sin(t)*r])}
+const orbBuf=new Uint8Array(512);let orbA=0;
+function drawOrb(now){
+  requestAnimationFrame(drawOrb);
+  if(document.hidden||(!document.body.classList.contains('pip-on')&&!document.body.classList.contains('jarvis-active')))return;
+  let lvl=0;if(jarvisAn){jarvisAn.getByteTimeDomainData(orbBuf);let s2=0;for(const b of orbBuf){const d=(b-128)/128;s2+=d*d}lvl=Math.min(1,Math.sqrt(s2/orbBuf.length)*4)}
+  else if(jarvisSpeaking)lvl=.35+.25*Math.sin(now/90)*Math.sin(now/37);
+  jarvisLevel+=(lvl-jarvisLevel)*.25;
+  const W=orbCv.width,c=W/2,listen=jarvisListening?1:0;orbA+=reduceMotion?0:.004+jarvisLevel*.02;
+  orbCx.clearRect(0,0,W,W);
+  const R=W*(.3+.03*Math.sin(now/1400)+.09*jarvisLevel);
+  const g=orbCx.createRadialGradient(c,c,R*.2,c,c,R*1.45);g.addColorStop(0,`rgba(${listen?'255,90,90':'60,150,255'},${.18+.3*jarvisLevel})`);g.addColorStop(1,'rgba(0,0,0,0)');
+  orbCx.fillStyle=g;orbCx.beginPath();orbCx.arc(c,c,R*1.45,0,7);orbCx.fill();
+  const ca=Math.cos(orbA),sa=Math.sin(orbA),cb=Math.cos(.35),sb=Math.sin(.35);
+  for(const [x,y,z] of orbPts){const x1=x*ca-z*sa,z1=x*sa+z*ca,y1=y*cb-z1*sb,z2=y*sb+z1*cb;const d=.65+.35*(z2+1)/2;
+    orbCx.fillStyle=listen?`rgba(255,${120+80*d|0},${120+80*d|0},${.25+.7*d})`:`rgba(${90+120*d|0},${190+50*d|0},255,${.2+.75*d})`;
+    orbCx.fillRect(c+x1*R*(1+.04*jarvisLevel*Math.sin(y*9+now/80))-1,c+y1*R-1,1.4+1.6*d,1.4+1.6*d)}
+}
+requestAnimationFrame(drawOrb);
+// Innstillinger
+try{const k=localStorage.getItem('eleven_key');if(k)$('#eleven-key').value=k;const v=localStorage.getItem('eleven_voice');if(v)$('#eleven-voice').value=v}catch(e){}
+$('#eleven-key').addEventListener('change',e=>{try{localStorage.setItem('eleven_key',e.target.value.trim())}catch(_){}});
+$('#eleven-voice').addEventListener('change',e=>{try{localStorage.setItem('eleven_voice',e.target.value.trim())}catch(_){}});
+$('#jarvis-test').addEventListener('click',()=>{try{localStorage.setItem('eleven_key',$('#eleven-key').value.trim());localStorage.setItem('eleven_voice',$('#eleven-voice').value.trim())}catch(_){}speakJarvis(JARVIS_INTRO)});
 
 /* ================= Agentoppdrag (scene 14) ================= */
 const outEl=$('#nova-mission-output'),timerEl=$('#mission-timer');let mTimer=null,missionBusy=false;
@@ -1167,11 +1290,12 @@ document.addEventListener('keydown',e=>{
   else if(k==='n'||k==='N'){novaOverride=pip.classList.contains('hidden');updatePip()}
   else if(k==='p'||k==='P'){if(cur===15)togglePortraits()}
   else if(k==='s'||k==='S')toggleFlirt();
+  else if(k==='j'||k==='J'){if(!e.repeat){e.preventDefault();jarvisListenStart()}}
   else if(k==='y'||k==='Y'){if(cur===17)showRobot(!robotEl.classList.contains('open'))}
   else if(k==='b'||k==='B'){if(cur===14)runBackup();else if(cur===16)generate(true)}
   else if(k==='v'||k==='V'){if(!e.repeat){e.preventDefault();pttStart()}}
 });
-document.addEventListener('keyup',e=>{if(e.key==='v'||e.key==='V')pttStop()});
+document.addEventListener('keyup',e=>{if(e.key==='v'||e.key==='V')pttStop();if(e.key==='j'||e.key==='J')jarvisListenStop()});
 window.addEventListener('blur',pttStop);
 $('#stage').addEventListener('click',e=>{
   if(e.target.closest('input,button,textarea,a,[data-action]'))return;
@@ -1183,7 +1307,7 @@ $('#ai-exe').addEventListener('click',e=>{$$('.w-ico').forEach(i=>i.classList.re
 /* Start */
 try{const k=localStorage.getItem('openai_rt_key');if(k)$('#api-key').value=k}catch(e){}
 updatePill();
-window.presentation={showRobot,endStandby,goto,next,prev,playMusic,stopMusic,setVolume,runMission,runBackup,startFinale,generate,togglePortraits,musicState:()=>({track:musicTrack,vol:musicTrack?+players[musicTrack].volume.toFixed(2):0,reelMuted})};
+window.presentation={showRobot,endStandby,goto,next,prev,playMusic,stopMusic,setVolume,runMission,runBackup,startFinale,generate,togglePortraits,askJarvis,speakJarvis,musicState:()=>({track:musicTrack,vol:musicTrack?+players[musicTrack].volume.toFixed(2):0,reelMuted})};
 }
 </script>
 </body>
