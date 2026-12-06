@@ -5,7 +5,6 @@ Presentasjonen til årets garasjefest hos Marko: en reise fra DOS i 1992 til AI 
 ## Innhold
 - `presentasjon/` – selve presentasjonen (én HTML-side + `server.js`), med bilder, filmer og musikk i `media/`. Se `presentasjon/README.md`.
 - `jarvis/` – Jarvis, en stemmeassistent for Claude Code (kopi av ethanplusai/jarvis, MIT-lisens), med ElevenLabs-stemme. Se `jarvis/README.md`.
-- `bilder/` – kildebilder.
 - `PLAN.md`, `PROMPT.md` – planen og bestillingen bak presentasjonen.
 
 ## Start presentasjonen (Mac)
