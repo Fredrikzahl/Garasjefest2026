@@ -64,7 +64,7 @@ body.pip-on .boost,body.pip-on .market{padding-right:calc(clamp(170px,12.5vw,250
 .market h2.now{margin-top:2.4vh;color:#fff;text-shadow:0 0 40px rgba(62,230,255,.45)}
 .market .lead{margin-top:3vh;max-width:40ch}.market .lead b{color:#fff}
 .market .btn{display:inline-flex;margin-top:3vh;text-decoration:none;color:inherit}
-.phone{width:clamp(180px,17vw,330px);aspect-ratio:9/19;border-radius:2.2em;padding:.7em;background:#0b0e16;border:2px solid #2a3145;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(166,107,255,.25)}
+.phone{width:clamp(220px,20vw,390px);aspect-ratio:9/19;border-radius:2.2em;padding:.7em;background:#0b0e16;border:2px solid #2a3145;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(166,107,255,.25)}
 .phone-screen{position:relative;width:100%;height:100%;border-radius:1.6em;overflow:hidden;background:linear-gradient(160deg,#2a1c48,#1c2a48);display:grid;place-items:center;color:#cfd6ea;font-weight:600}
 .phone-screen video,.phone-screen iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
 .phone-screen iframe{background:#fff}
@@ -701,7 +701,7 @@ function stopMusic(){if(!musicTrack)return;const a=players[musicTrack];const v0=
   const f=t=>{const k=Math.min(1,(t-t0)/900);a.volume=v0*(1-k);if(k<1)requestAnimationFrame(f);else a.pause()};requestAnimationFrame(f);musicTrack=null;updatePill()}
 function setVolume(pct){musicBase=Math.max(0,Math.min(1,pct/100));if(musicTrack)fadeMusicTo(ducked?Math.min(musicBase,.065):musicBase,500);updatePill()}
 let pttHeld=false, novaSpeaking=false;
-function refreshDuck(){const want=pttHeld||novaSpeaking;if(want===ducked)return;ducked=want;if(musicTrack)fadeMusicTo(ducked?Math.min(musicBase,.065):musicBase,ducked?250:1100);updatePill()}
+function refreshDuck(){const want=pttHeld||novaSpeaking;if(want===ducked)return;ducked=want;if(musicTrack&&!reelMuted)fadeMusicTo(ducked?Math.min(musicBase,.065):musicBase,ducked?250:1100);updatePill()}
 
 /* ================= Scene-spesifikt ================= */
 // 1 · Oppstart
@@ -786,7 +786,7 @@ function render(){
   $('#progress-bar').style.width=(cur/TOTAL*100)+'%';
   document.body.classList.toggle('retro',cur<=2||cur===17);
   if(cur===7)setBars(step>=1);
-  if(cur===11){const gv=$('#giftbox-video');if(step>=8){if(gv.dataset.missing){giftboxEmbed()}else if(gv.paused)playVideo(gv)}else gv.pause()}
+  {const gv=$('#giftbox-video');if(cur===11&&step>=8){if(gv.dataset.missing){giftboxEmbed()}else if(gv.paused)playVideo(gv)}else{gv.pause();giftboxUnembed()}}
   s.querySelectorAll('.step video').forEach(v=>{if(v.closest('.step').classList.contains('shown')&&v.paused)playVideo(v)});
   updatePip();
 }
@@ -846,14 +846,21 @@ $('#giftbox-link').href=GIFTBOX_EXAMPLE;
 // Uten media/GB1.mp4: bygg inn Instagram-reelen i mobilen (bare når presentasjonen kjøres lokalt)
 function giftboxEmbed(){const scr=$('.phone-screen');if(!canEmbed||scr.querySelector('iframe'))return;
   scr.insertAdjacentHTML('beforeend',`<iframe src="${GIFTBOX_EXAMPLE}embed/" title="Reklamestunt fra thegiftbox.no" allow="autoplay; encrypted-media; fullscreen; clipboard-write" allowfullscreen scrolling="no"></iframe>`)}
+function giftboxUnembed(){const f=$('.phone-screen iframe');if(f){f.remove();setReelMute(false)}}
+// Musikken mutes når et Instagram-klipp spilles. Klikk i klippet flytter fokus inn i iframen;
+// vi oppdager det, demper musikken og gir fokus tilbake så piltaster og fjernkontroll virker videre.
+let reelMuted=false;
+function setReelMute(on){if(on===reelMuted)return;reelMuted=on;if(!musicTrack)return;fadeMusicTo(on?0:(ducked?Math.min(musicBase,.065):musicBase),on?400:1400);updatePill()}
+addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;
+  if(a&&a.tagName==='IFRAME'&&(a.closest('.phone-screen')||a.closest('#robot'))){setReelMute(true);setTimeout(()=>{a.blur();window.focus()},400)}},0));
 // Videoen som vises rett etter Novas siste film (Instagram-reel)
 const END_REEL='DgfAOD_pXPY';
 const END_REEL_URL='https://www.instagram.com/reel/'+END_REEL+'/';
 const robotEl=$('#robot');$('#robot-link').href=END_REEL_URL;
 const canEmbed=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 function showRobot(on=true){if(on===robotEl.classList.contains('open'))return;robotEl.classList.toggle('open',on);robotEl.setAttribute('aria-hidden',!on);const fr=robotEl.querySelector('.frame');
-  if(on&&canEmbed){robotEl.classList.add('embed');fr.innerHTML=`<iframe src="${END_REEL_URL}embed/" title="Videoen fra Instagram" allow="autoplay; encrypted-media; fullscreen; clipboard-write" allowfullscreen scrolling="no"></iframe>`;if(musicTrack)fadeMusicTo(.08,800)}
-  if(!on){fr.innerHTML='';if(musicTrack)fadeMusicTo(musicBase,1200)}}
+  if(on&&canEmbed){robotEl.classList.add('embed');fr.innerHTML=`<iframe src="${END_REEL_URL}embed/" title="Videoen fra Instagram" allow="autoplay; encrypted-media; fullscreen; clipboard-write" allowfullscreen scrolling="no"></iframe>`;setReelMute(true)}
+  if(!on){fr.innerHTML='';setReelMute(false)}}
 $('#robot-close').addEventListener('click',()=>showRobot(false));
 function startFinale(){
   if(finaleOn)return;finaleOn=true;novaOverride=true;pip.classList.add('finale-breakout');document.body.classList.add('finale');updatePip();setCaption(OUTRO);
@@ -1176,7 +1183,7 @@ $('#ai-exe').addEventListener('click',e=>{$$('.w-ico').forEach(i=>i.classList.re
 /* Start */
 try{const k=localStorage.getItem('openai_rt_key');if(k)$('#api-key').value=k}catch(e){}
 updatePill();
-window.presentation={showRobot,endStandby,goto,next,prev,playMusic,stopMusic,setVolume,runMission,runBackup,startFinale,generate,togglePortraits};
+window.presentation={showRobot,endStandby,goto,next,prev,playMusic,stopMusic,setVolume,runMission,runBackup,startFinale,generate,togglePortraits,musicState:()=>({track:musicTrack,vol:musicTrack?+players[musicTrack].volume.toFixed(2):0,reelMuted})};
 }
 </script>
 </body>
