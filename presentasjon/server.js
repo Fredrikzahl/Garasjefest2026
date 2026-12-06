@@ -4,7 +4,8 @@
 //   POST /api/mission  → agentoppdrag med ekte nettsøk (OpenAI Responses API + web_search)
 //   POST /api/image    → live AI-bilde fra en idé i salen (OpenAI Images)
 //   POST /api/jarvis   → Jarvis, assistent nr. 2: kort svar fra OpenAI med butler-personlighet
-//   POST /api/tts      → Jarvis' stemme fra ElevenLabs (mp3)
+//   POST /api/tts      → Jarvis' stemme: ElevenLabs med nøkkel, ellers VoiceStudio lokalt (mp3)
+//   GET  /api/voices   → er VoiceStudio i gang, og hvilke stemmer finnes der
 // Start:  node server.js      (Node 18+, ingen avhengigheter)
 // Åpne:   http://localhost:8080
 const http = require('http');
@@ -20,6 +21,9 @@ const IMAGE_MODEL = process.env.IMAGE_MODEL || 'gpt-image-1';
 const JARVIS_MODEL = process.env.JARVIS_MODEL || 'gpt-4.1';
 const ELEVEN_DEFAULT_VOICE = process.env.ELEVENLABS_VOICE_ID || 'JBFqnCBsd6RMkjVDRZzb'; // «George», britisk
 const ELEVEN_MODEL = process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2';
+// VoiceStudio (gratis, kjører på Macen): ElevenLabs-kompatibelt API på port 3900.
+const VOICESTUDIO_URL = (process.env.VOICESTUDIO_URL || 'http://127.0.0.1:3900').replace(/\/+$/, '');
+const VOICESTUDIO_KEY = process.env.OMNIVOICE_API_KEY || '';
 const OPENAI = 'https://api.openai.com/v1';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -162,27 +166,74 @@ async function handleJarvis(req, res) {
 }
 
 // ElevenLabs: tekst inn, mp3 ut. Nøkkelen kommer fra nettleseren eller ELEVENLABS_API_KEY.
+function vsHeaders(extra = {}) {
+  return VOICESTUDIO_KEY ? { 'xi-api-key': VOICESTUDIO_KEY, ...extra } : extra;
+}
+function sendAudio(res, buf, source) {
+  res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': buf.length, 'Cache-Control': 'no-store', 'X-TTS-Source': source });
+  res.end(buf);
+}
+function ttsError(detail, fallback) {
+  try { const j = JSON.parse(detail); return String((j.detail && (j.detail.message || j.detail)) || fallback).slice(0, 200); } catch { return fallback; }
+}
+
+// VoiceStudio: lokal stemme uten nøkkel. Svarer null hvis programmet ikke kjører.
+async function voiceStudioTTS(text, voiceId) {
+  const voice = String(voiceId || '').replace(/[^A-Za-z0-9_\-.]/g, '') || process.env.VOICESTUDIO_VOICE || 'default';
+  let r;
+  try {
+    r = await fetch(`${VOICESTUDIO_URL}/elevenlabs/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`, {
+      method: 'POST',
+      headers: vsHeaders({ 'Content-Type': 'application/json', Accept: 'audio/mpeg' }),
+      body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2', language_code: 'no' }),
+      signal: AbortSignal.timeout(120000),
+    });
+  } catch { return null; } // ikke i gang
+  if (!r.ok) {
+    const detail = await r.text();
+    console.error('VoiceStudio-feil', r.status, detail.slice(0, 300));
+    return { error: ttsError(detail, 'VoiceStudio feilet') };
+  }
+  return { buf: Buffer.from(await r.arrayBuffer()) };
+}
+
+// Tekst inn, mp3 ut. ElevenLabs når det finnes en nøkkel, ellers VoiceStudio på denne maskinen.
 async function handleTTS(req, res) {
   const body = await readBody(req);
   const key = body.elevenKey || process.env.ELEVENLABS_API_KEY || '';
   const text = String(body.text || '').slice(0, 1200);
-  if (!key) return send(res, 400, { error: 'Mangler ElevenLabs-nøkkel' });
   if (!text) return send(res, 400, { error: 'Tom tekst' });
-  const voice = String(body.voiceId || '').replace(/[^A-Za-z0-9]/g, '') || ELEVEN_DEFAULT_VOICE;
-  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`, {
-    method: 'POST',
-    headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-    body: JSON.stringify({ text, model_id: body.modelId || ELEVEN_MODEL, voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.25 } }),
-  });
-  if (!r.ok) {
+  if (key) {
+    const voice = String(body.voiceId || '').replace(/[^A-Za-z0-9]/g, '') || ELEVEN_DEFAULT_VOICE;
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`, {
+      method: 'POST',
+      headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+      body: JSON.stringify({ text, model_id: body.modelId || ELEVEN_MODEL, voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.25 } }),
+    });
+    if (r.ok) return sendAudio(res, Buffer.from(await r.arrayBuffer()), 'elevenlabs');
     const detail = await r.text();
     console.error('ElevenLabs-feil', r.status, detail.slice(0, 300));
-    let msg = 'Stemmen feilet'; try { const j = JSON.parse(detail); msg = (j.detail && (j.detail.message || j.detail)) || msg; } catch {}
-    return send(res, 502, { error: String(msg).slice(0, 200) });
+    const vs = await voiceStudioTTS(text, body.vsVoice);
+    if (vs && vs.buf) return sendAudio(res, vs.buf, 'voicestudio');
+    return send(res, 502, { error: ttsError(detail, 'Stemmen feilet') });
   }
-  const buf = Buffer.from(await r.arrayBuffer());
-  res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': buf.length, 'Cache-Control': 'no-store' });
-  res.end(buf);
+  const vs = await voiceStudioTTS(text, body.vsVoice);
+  if (!vs) return send(res, 503, { error: 'Ingen stemmetjeneste: VoiceStudio kjører ikke, og ingen ElevenLabs-nøkkel', code: 'no_tts' });
+  if (vs.error) return send(res, 502, { error: vs.error });
+  sendAudio(res, vs.buf, 'voicestudio');
+}
+
+// Status for innstillingene: kjører VoiceStudio, og hvilke stemmer har den?
+async function handleVoices(req, res) {
+  try {
+    const r = await fetch(`${VOICESTUDIO_URL}/elevenlabs/v1/voices`, { headers: vsHeaders(), signal: AbortSignal.timeout(3000) });
+    if (!r.ok) return send(res, 200, { voicestudio: false, error: `VoiceStudio svarte ${r.status}` });
+    const j = await r.json();
+    const voices = (j.voices || []).map(v => ({ id: v.voice_id, name: v.name || v.voice_id }));
+    send(res, 200, { voicestudio: true, voices });
+  } catch {
+    send(res, 200, { voicestudio: false });
+  }
 }
 
 function serveStatic(req, res) {
@@ -213,6 +264,7 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST' && req.url === '/api/image') return await handleImage(req, res);
     if (req.method === 'POST' && req.url === '/api/jarvis') return await handleJarvis(req, res);
     if (req.method === 'POST' && req.url === '/api/tts') return await handleTTS(req, res);
+    if (req.method === 'GET' && req.url === '/api/voices') return await handleVoices(req, res);
     if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res);
     res.writeHead(405); res.end();
   } catch (e) {

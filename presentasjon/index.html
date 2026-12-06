@@ -262,10 +262,10 @@ body.pip-on .scene .wrap{width:min(1560px,calc(100% - 5vw));margin-left:5vw}
 .modal h3{font-size:28px;margin-bottom:6px}
 .modal p{color:var(--dim);margin-bottom:16px;font-size:15px}
 .modal label{display:block;font-weight:600;margin:14px 0 6px}
-.modal input{width:100%;padding:14px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#05070e;font:16px JetBrains Mono,monospace}
+.modal input,.modal select{color:inherit;width:100%;padding:14px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#05070e;font:16px JetBrains Mono,monospace}
 .modal input:focus{outline:3px solid var(--cy)}
 .modal .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-#rt-status{margin-top:14px;font:14px JetBrains Mono,monospace;color:var(--dim)}
+#rt-status,#vs-status{margin-top:14px;font:14px JetBrains Mono,monospace;color:var(--dim)}
 #rt-status.ok{color:var(--ok)}#rt-status.err{color:var(--hot)}
 .keys{margin-top:18px;font:13px/1.7 JetBrains Mono,monospace;color:#7d869b}
 .keys kbd{padding:1px 6px;border-radius:5px;border:1px solid #39415a;color:#cfd5e4}
@@ -666,8 +666,11 @@ Medprogramleder: Nova.
       <button class="btn ghost" type="button" id="close-settings">Lukk</button>
     </div>
     <div id="rt-status">Ikke tilkoblet.</div>
-    <h3 style="margin-top:3vh">Jarvis' stemme (ElevenLabs)</h3>
-    <p>Valgfritt. Uten nøkkel snakker Jarvis med nettleserens egen stemme. Svarene hans lages med OpenAI-nøkkelen over.</p>
+    <h3 style="margin-top:3vh">Jarvis' stemme</h3>
+    <p>Gratis: åpne VoiceStudio-appen på denne Macen, så bruker Jarvis den automatisk. Med ElevenLabs-nøkkel brukes ElevenLabs i stedet. Uten noen av dem snakker han med nettleserens stemme. Svarene hans lages med OpenAI-nøkkelen over.</p>
+    <div id="vs-status">Ser etter VoiceStudio …</div>
+    <label for="vs-voice">VoiceStudio-stemme</label>
+    <select id="vs-voice"><option value="">Standardstemmen</option></select>
     <label for="eleven-key">ElevenLabs API-nøkkel</label>
     <input id="eleven-key" type="password" autocomplete="off" placeholder="sk_…">
     <label for="eleven-voice">Stemme-ID (tom = «George», britisk)</label>
@@ -1051,6 +1054,7 @@ const jarvisEl=$('#jarvis'),jarvisCap=$('#jarvis-caption'),orbCv=$('#jarvis-orb'
 const JARVIS_INTRO='Godkveld, sir. JARVIS, til tjeneste. Nova tar seg av sjarmen i kveld, så jeg tar meg av det som faktisk fungerer.';
 let jarvisHistory=[],jarvisBusy=false,jarvisAudio=null,jarvisLevel=0,jarvisAn=null,jarvisAC=null,capT=null;
 const elevenKey=()=>localStorage.getItem('eleven_key')||$('#eleven-key').value.trim();
+const vsVoice=()=>localStorage.getItem('vs_voice')||$('#vs-voice').value;
 const elevenVoice=()=>localStorage.getItem('eleven_voice')||$('#eleven-voice').value.trim();
 function jarvisSay(t,who='JARVIS'){clearTimeout(capT);jarvisCap.innerHTML='';const b=document.createElement('b');b.textContent=who;jarvisCap.append(b,document.createTextNode(t));jarvisCap.classList.toggle('on',!!t)}
 function jarvisHideCap(ms=4500){clearTimeout(capT);capT=setTimeout(()=>jarvisCap.classList.remove('on'),ms)}
@@ -1059,17 +1063,17 @@ async function speakJarvis(text){
   text=String(text||'').trim();if(!text)return;
   jarvisSay(text);
   const key=elevenKey();
-  if(key){
+  if(location.protocol!=='file:'){
     try{
-      const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({elevenKey:key,voiceId:elevenVoice(),text})});
-      if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Stemmen feilet');
+      const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({elevenKey:key,voiceId:elevenVoice(),vsVoice:vsVoice(),text})});
+      if(!r.ok){const j=await r.json().catch(()=>({}));if(j.code==='no_tts')throw Object.assign(new Error(''),{quiet:true});throw new Error(j.error||'Stemmen feilet')}
       const url=URL.createObjectURL(await r.blob());
       if(jarvisAudio){jarvisAudio.pause()}
       const a=new Audio(url);jarvisAudio=a;
       try{jarvisAC=jarvisAC||new (window.AudioContext||window.webkitAudioContext)();const src=jarvisAC.createMediaElementSource(a);jarvisAn=jarvisAC.createAnalyser();jarvisAn.fftSize=512;src.connect(jarvisAn);jarvisAn.connect(jarvisAC.destination);jarvisAC.resume()}catch(e){jarvisAn=null}
       await new Promise(res=>{a.onplaying=()=>setJarvisSpeaking(true);a.onended=a.onerror=a.onpause=()=>res();a.play().catch(res)});
       URL.revokeObjectURL(url);jarvisAn=null;setJarvisSpeaking(false);jarvisHideCap();return;
-    }catch(e){toast('Jarvis: '+String(e.message||e).slice(0,90)+' Bruker reservestemme.')}
+    }catch(e){if(!e.quiet)toast('Jarvis: '+String(e.message||e).slice(0,90)+' Bruker reservestemme.')}
   }
   // Reserve: nettleserens stemme
   await new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='nb-NO';u.rate=1;u.pitch=.85;
@@ -1137,8 +1141,21 @@ requestAnimationFrame(drawOrb);
 // Innstillinger
 try{const k=localStorage.getItem('eleven_key');if(k)$('#eleven-key').value=k;const v=localStorage.getItem('eleven_voice');if(v)$('#eleven-voice').value=v}catch(e){}
 $('#eleven-key').addEventListener('change',e=>{try{localStorage.setItem('eleven_key',e.target.value.trim())}catch(_){}});
+async function checkVoiceStudio(){
+  const st=$('#vs-status'),sel=$('#vs-voice');
+  try{
+    const j=await (await fetch('/api/voices')).json();
+    if(!j.voicestudio){st.textContent='VoiceStudio kjører ikke. Åpne appen og trykk «Test Jarvis» igjen.';return}
+    const saved=localStorage.getItem('vs_voice')||'';
+    sel.innerHTML='<option value="">Standardstemmen</option>'+(j.voices||[]).filter(v=>v.id!=='default').map(v=>`<option value="${String(v.id).replace(/"/g,'&quot;')}">${String(v.name).replace(/</g,'&lt;')}</option>`).join('');
+    sel.value=saved;
+    st.textContent='VoiceStudio er klar ('+((j.voices||[]).length)+' stemmer).';
+  }catch(e){st.textContent='Fant ikke serveren. Start presentasjonen med «Start presentasjon».'}
+}
+checkVoiceStudio();
+$('#vs-voice').addEventListener('change',e=>{try{localStorage.setItem('vs_voice',e.target.value)}catch(_){}});
 $('#eleven-voice').addEventListener('change',e=>{try{localStorage.setItem('eleven_voice',e.target.value.trim())}catch(_){}});
-$('#jarvis-test').addEventListener('click',()=>{try{localStorage.setItem('eleven_key',$('#eleven-key').value.trim());localStorage.setItem('eleven_voice',$('#eleven-voice').value.trim())}catch(_){}speakJarvis(JARVIS_INTRO)});
+$('#jarvis-test').addEventListener('click',()=>{checkVoiceStudio();try{localStorage.setItem('eleven_key',$('#eleven-key').value.trim());localStorage.setItem('eleven_voice',$('#eleven-voice').value.trim())}catch(_){}speakJarvis(JARVIS_INTRO)});
 
 /* ================= Agentoppdrag (scene 14) ================= */
 const outEl=$('#nova-mission-output'),timerEl=$('#mission-timer');let mTimer=null,missionBusy=false;
