@@ -41,6 +41,33 @@ h2{font-size:clamp(36px,4.6vw,88px)}
 .card strong{display:block;font-size:clamp(22px,2.1vw,40px);font-weight:600;line-height:1.15}
 .card span{display:block;color:#c3cadb;font-size:clamp(16px,1.25vw,24px);margin-top:.8vh}
 
+/* ---------- 11 · ProSale: selgeren på steroider ---------- */
+.scene[data-scene="11"] .sites,.boost,.market{transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.boost,.market{position:absolute;inset:0;z-index:2;padding:8vh 6vw 12vh;opacity:0;transform:translateY(5vh);pointer-events:none}
+body.pip-on .boost,body.pip-on .market{padding-right:calc(clamp(170px,12.5vw,250px) + 4.5vw)}
+.scene[data-scene="11"]:is([data-at="5"],[data-at="6"],[data-at="7"],[data-at="8"]) .sites{opacity:0;transform:scale(.94);pointer-events:none}
+.scene[data-scene="11"]:is([data-at="5"],[data-at="6"],[data-at="7"]) .boost{opacity:1;transform:none;pointer-events:auto}
+.scene[data-scene="11"][data-at="8"] .boost{opacity:0;transform:translateY(-5vh)}
+.scene[data-scene="11"][data-at="8"] .market{opacity:1;transform:none;pointer-events:auto}
+.boost h2{max-width:20ch;font-size:clamp(32px,3.9vw,76px)}
+.boost .lead{max-width:46ch;margin-top:2vh}
+.office{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2vh 1vw;margin-top:4vh}
+.office span{padding:1.3vh 1vw;border-radius:12px;background:rgba(14,18,34,.72);border:1px solid rgba(62,230,255,.3);font-size:clamp(14px,1.3vw,25px);hyphens:auto;font-weight:600;color:#eaf6ff;line-height:1.2}
+.office.shown span{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.office.shown span:nth-child(2){animation-delay:.07s}.office.shown span:nth-child(3){animation-delay:.14s}.office.shown span:nth-child(4){animation-delay:.21s}.office.shown span:nth-child(5){animation-delay:.28s}
+.office.shown span:nth-child(6){animation-delay:.35s}.office.shown span:nth-child(7){animation-delay:.42s}.office.shown span:nth-child(8){animation-delay:.49s}.office.shown span:nth-child(9){animation-delay:.56s}.office.shown span:nth-child(10){animation-delay:.63s}
+.punch{margin-top:4vh}
+.punch strong{display:block;font-size:clamp(30px,3.3vw,64px);font-weight:800;color:#fff;text-shadow:0 0 40px rgba(62,230,255,.5);letter-spacing:-.02em}
+.punch p{margin-top:1vh;font-size:clamp(18px,1.6vw,30px);color:#cdd3e2;max-width:50ch}
+.market{display:grid;grid-template-columns:1fr auto;gap:4vw;align-items:center}
+.market h2{font-size:clamp(28px,3.2vw,62px);max-width:22ch;color:#9aa3b8}
+.market h2.now{margin-top:2.4vh;color:#fff;text-shadow:0 0 40px rgba(62,230,255,.45)}
+.market .lead{margin-top:3vh;max-width:40ch}.market .lead b{color:#fff}
+.market .btn{display:inline-flex;margin-top:3vh;text-decoration:none;color:inherit}
+.phone{width:clamp(180px,17vw,330px);aspect-ratio:9/19;border-radius:2.2em;padding:.7em;background:#0b0e16;border:2px solid #2a3145;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(166,107,255,.25)}
+.phone-screen{position:relative;width:100%;height:100%;border-radius:1.6em;overflow:hidden;background:linear-gradient(160deg,#2a1c48,#1c2a48);display:grid;place-items:center;color:#cfd6ea;font-weight:600}
+.phone-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
 /* ---------- 13 · chat-kompis → isfjellet → agenter ---------- */
 .buddy{position:absolute;inset:0;z-index:2;padding:8vh 6vw 12vh;display:grid;grid-template-columns:1.05fr .95fr;grid-template-rows:auto 1fr;column-gap:4vw;transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
 .buddy h1{font-size:clamp(34px,4.3vw,90px)}
@@ -424,8 +451,8 @@ body.portraits-open #nova-pip{opacity:0;pointer-events:none}
 </section>
 
 <!-- 11 · Dette har jeg bygd -->
-<section class="scene" data-scene="11" data-steps="4" style="background:radial-gradient(circle at 50% 120%,#1a2a55,#05060b 60%)">
-  <div class="wrap">
+<section class="scene" data-scene="11" data-steps="8" style="background:radial-gradient(circle at 50% 120%,#1a2a55,#05060b 60%)">
+  <div class="wrap sites">
     <h2>Dette har jeg bygd</h2>
     <div class="grid2">
       <div class="site step" data-step="1"><div class="chrome"><i></i><i></i><i></i><em>kurtsandnes.no</em></div><div class="view">kurtsandnes.no<video src="media/P1.mp4" muted playsinline loop preload="metadata"></video></div></div>
@@ -433,6 +460,32 @@ body.portraits-open #nova-pip{opacity:0;pointer-events:none}
       <div class="site step" data-step="3"><div class="chrome"><i></i><i></i><i></i><em>mypdf.store</em></div><div class="view">mypdf.store<video src="media/P3.mp4" muted playsinline loop preload="metadata"></video></div></div>
       <div class="site step" data-step="4"><div class="chrome"><i></i><i></i><i></i><em>ProSale</em></div><div class="view">ProSale<video src="media/P4.mp4" muted playsinline loop preload="metadata"></video></div></div>
     </div>
+  </div>
+  <!-- ProSale: selgeren på steroider -->
+  <div class="boost" aria-label="AI for en selger">
+    <div class="boost-head">
+      <p class="kicker">SALG OG MARKEDSFØRING MED AI</p>
+      <h2>For en selger er AI som en vektløfter på <span class="glow">anabole steroider</span>.</h2>
+      <p class="lead">Ordrekontoret er kritisk for selgeren. Er det ikke der, må du ordne alt selv. Nå gjør AI det.</p>
+    </div>
+    <div class="office step" data-step="6">
+      <span>Tilbud</span><span>Kontrakter</span><span>E-signering</span><span>Ordrebekreftelser</span><span>Oppfølging under leveransen</span>
+      <span>Bestilling av logistikk</span><span>Faktura og betaling</span><span>Finansieringssøknader</span><span>E-poster</span><span>Oppfølging av leads</span>
+    </div>
+    <div class="punch step" data-step="7">
+      <strong>Én selger. En 10-manns jobb.</strong>
+      <p>Orden i sysakene, og oppfølging som ikke glipper. Det er en av selgerens største utfordringer.</p>
+    </div>
+  </div>
+  <div class="market" aria-label="Markedsføring med AI">
+    <div class="market-text">
+      <p class="kicker">MARKEDSFØRING</p>
+      <h2>Før: store summer for én liten annonse.</h2>
+      <h2 class="now">Nå: faste innlegg i sosiale medier. Automatisk, på faste tidspunkt.</h2>
+      <p class="lead"><b>thegiftbox.no</b> kjører dette allerede. Planlagt en måned fram i tid, med AI-genererte videoer.</p>
+      <a class="btn" id="giftbox-link" target="_blank" rel="noopener">Se et eksempel</a>
+    </div>
+    <div class="phone"><div class="phone-screen">AI-video<video id="giftbox-video" src="media/GB1.mp4" muted playsinline loop preload="metadata"></video></div></div>
   </div>
 </section>
 
@@ -725,6 +778,7 @@ function render(){
   $('#progress-bar').style.width=(cur/TOTAL*100)+'%';
   document.body.classList.toggle('retro',cur<=2||cur===17);
   if(cur===7)setBars(step>=1);
+  if(cur===11){const gv=$('#giftbox-video');if(step>=8){if(gv.paused)playVideo(gv)}else gv.pause()}
   s.querySelectorAll('.step video').forEach(v=>{if(v.closest('.step').classList.contains('shown')&&v.paused)playVideo(v)});
   updatePip();
 }
@@ -777,6 +831,9 @@ pip.addEventListener('keydown',e=>{if(e.key==='Enter')pip.click()});
 const OUTRO='Om bare noen få år kan du bestille meg hjem til deg – og da kan jeg hjelpe deg med absolutt alt du måtte ønske.';
 let finaleOn=false;
 // Bytt lenken her hvis du vil vise en annen robotvideo
+// Eksempel på AI-generert SoMe-video fra thegiftbox.no (bytt til direkte lenke til innlegget/videoen)
+const GIFTBOX_EXAMPLE='https://thegiftbox.no';
+$('#giftbox-link').href=GIFTBOX_EXAMPLE;
 const ROBOT_VIDEO='LTYMWadOW7c';
 const robotEl=$('#robot');$('#robot-link').href='https://www.youtube.com/watch?v='+ROBOT_VIDEO;
 const canEmbed=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -812,7 +869,7 @@ Du styrer presentasjonen med verktøy. Bruk dem med en gang når verten ber om d
 - control_music og set_volume for stemningen (retro90s til DOS og 90-tall, synthwave til AI-delen, finale til slutten).
 - run_agent_mission når noen ber deg finne ut eller undersøke noe på nettet. Oppsummer så resultatet høyt, kort og konkret.
 - generate_image når noen i salen roper ut en idé til et bilde. Kommenter bildet kort og morsomt når det er ferdig.
-Scener: 1 oppstart, 2 Windows 3.11, 3 1992–2016, 4 den spede begynnelsen, 5 Go 2016, 6 hva er AI, 7 gjett neste ord, 8 eksplosjonen, 9 elgen, 10 AI eller ekte, 11 vertens nettsider, 12 vertens apper SaleM8 og PlanM8, 13 de fleste bruker AI som chat-kompis, men det er bare toppen av isfjellet, så AI-agenter, 14 live agentoppdrag, 15 neste kapittel med vennebilder, 16 live fra salen, 17 slutt.
+Scener: 1 oppstart, 2 Windows 3.11, 3 1992–2016, 4 den spede begynnelsen, 5 Go 2016, 6 hva er AI, 7 gjett neste ord, 8 eksplosjonen, 9 elgen, 10 AI eller ekte, 11 vertens nettsider og ProSale, og hvordan AI er som anabole steroider for en selger: hele ordrekontoret (tilbud, kontrakter, e-signering, ordrebekreftelser, logistikk, faktura, finansiering, e-post, leadsoppfølging) og automatiske innlegg i sosiale medier som på thegiftbox.no, 12 vertens apper SaleM8 og PlanM8, 13 de fleste bruker AI som chat-kompis, men det er bare toppen av isfjellet, så AI-agenter, 14 live agentoppdrag, 15 neste kapittel med vennebilder, 16 live fra salen, 17 slutt.
 Ikke dikt opp fakta om gjestene. Hvis du ikke vet, si det med humor.`;
 
 // Sjarmemodus (S slår av/på, også midt i samtalen): flørtende og lun, men alltid stueren
