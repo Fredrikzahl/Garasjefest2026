@@ -15,6 +15,7 @@ Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup 
 **Y** på scene 17: vis/skjul sluttvideoen (Instagram) · **S**: Novas sjarmemodus av/på (flørtende, men stueren; på som standard, kan slås av midt i samtalen) · **P** på scene 15: første trykk viser vennene i dag, andre trykk ruller inn epokeportrettene, tredje lukker.
 
 ## Det som skjer i presentasjonen
+- **Musikken bytter selv** med en myk overgang og blir mer moderne utover: 90-tall (ventebilde, scene 1–2) → arkade i 90-talls fightingspill-stil (3–6) → synthwave (7–10) → moderne house (11–13) → trailer med 808-trommer under live-oppdraget (14) → house (15–16) → finale (17). Planen ligger i `MUSIC_PLAN` i index.html. Velger du eller Nova et bestemt spor, slutter den å bytte selv. **M** stopper, og neste **M** starter riktig spor og automatikken igjen.
 - **Før start:** ventebilde med digitalt regn og «AI update from MrZahl». Det står og går til du trykker → / mellomrom / Enter eller klikker. **F** gir fullskjerm uten å starte. 90-tallsmusikken starter når siden åpnes, eller ved første tastetrykk hvis nettleseren blokkerer lyd (trykk **F** når gjestene kommer). **M** slår den av og på.
 - **Scene 1:** DOS starter, skriver `type welcome.txt`, og en blå DOS-boks skriver ut den engelske velkomsten til garasjefesten hos Marko, med et blinkende **CHEERS!** til slutt. Trykker du → før den er ferdig, hopper den rett til slutten. Neste trykk skriver `WIN`. Teksten ligger i `WELCOME` i index.html.
 - **Scene 11 (etter ProSale):** «For en selger er AI som en vektløfter på anabole steroider.» Neste trykk: hele ordrekontoret dukker opp (tilbud, kontrakter, e-signering, ordrebekreftelser, oppfølging under leveransen, logistikk, faktura og betaling, finansieringssøknader, e-poster, oppfølging av leads). Neste: «Én selger. En 10-manns jobb.» Neste: markedsføring, før og nå, med thegiftbox.no og en mobil som viser en AI-video. Mobilen viser reklamestuntet fra Instagram (instagram.com/reel/DfQkSSVIpG6) når du kjører lokalt, og knappen «Se reklamestuntet» går dit. Vil du heller ha videofila rett i mobilen (spiller automatisk, uten nett), lagre den som `media/GB1.mp4` (stående 9:16). Lenken står i `GIFTBOX_EXAMPLE`.
@@ -40,7 +41,7 @@ Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup 
 | V5, V6.mp4 | Finalen med gjengen (8 s hver) | ✅ |
 | V7_backup.mp4 | Isbjørn som kaptein på hurtigruta (backup scene 16) | ✅ |
 | Q1, Q3.jpg / Q2.jpg | AI-bilder / ekte foto (verten) | ✅ |
-| music_90s.mp3, music_synth.mp3, music_finale.mp3 | Bakgrunnsmusikk | ✅ |
+| music_90s.mp3, music_arcade.mp3, music_synth.mp3, music_house.mp3, music_trailer.mp3, music_finale.mp3 | Bakgrunnsmusikk (alt er originalmusikk laget med AI) | ✅ |
 | P1–P4.mp4 | Skjermopptak av nettsidene | ⏳ ta opp selv (10–20 s, scroll rolig) |
 | E1.mp4, E2.mp4 | Utdrag fra Emergent-filmene (SaleM8, PlanM8) | ⏳ klippes med `kutt.sh` |
 

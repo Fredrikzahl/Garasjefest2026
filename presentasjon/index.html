@@ -669,8 +669,8 @@ $$('video').forEach(v=>v.addEventListener('error',()=>{v.dataset.missing='1'},tr
 function playVideo(v,restart=true){if(!v||v.dataset.missing)return;try{if(restart)v.currentTime=0}catch(e){}const p=v.play();if(p)p.catch(()=>{})}
 
 /* ================= Musikk ================= */
-const TRACKS={retro90s:'media/music_90s.mp3',synthwave:'media/music_synth.mp3',finale:'media/music_finale.mp3'};
-const NAMES={retro90s:'90-tall',synthwave:'Synthwave',finale:'Finale'};
+const TRACKS={retro90s:'media/music_90s.mp3',arcade:'media/music_arcade.mp3',synthwave:'media/music_synth.mp3',house:'media/music_house.mp3',trailer:'media/music_trailer.mp3',finale:'media/music_finale.mp3'};
+const NAMES={retro90s:'90-tall',arcade:'Arkade',synthwave:'Synthwave',house:'House',trailer:'Trailer',finale:'Finale'};
 const players={};for(const k in TRACKS){const a=new Audio(TRACKS[k]);a.loop=true;a.volume=0;a.preload='auto';a.addEventListener('error',()=>{a.dataset.missing='1'});players[k]=a}
 let musicTrack=null, musicBase=.55, ducked=false, fadeRAF=null;
 const pill=$('#music-pill');
@@ -684,7 +684,11 @@ function updatePill(){
   if(musicTrack){pill.textContent=`♪ ${NAMES[musicTrack]} · ${Math.round(musicBase*100)} %${ducked?' · dempet':''}`;pill.classList.add('playing')}
   else{pill.textContent='♪ Musikk av';pill.classList.remove('playing')}
 }
-function trackForScene(n){return n<=5?'retro90s':n<=14?'synthwave':'finale'}
+// Musikken følger presentasjonen og blir mer moderne utover:
+// DOS/3.11 → 90-talls arkade → synthwave → moderne house → trailer (live agent) → finale
+const MUSIC_PLAN=[[2,'retro90s'],[6,'arcade'],[10,'synthwave'],[13,'house'],[14,'trailer'],[16,'house'],[17,'finale']];
+function trackForScene(n){for(const [last,t] of MUSIC_PLAN)if(n<=last&&!players[t].dataset.missing)return t;return 'finale'}
+let autoMusic=true; // skrus av når du eller Nova velger spor selv, på igjen med M
 function playMusic(track){
   track=TRACKS[track]?track:trackForScene(cur);
   if(players[track].dataset.missing){toast(`Fant ikke ${TRACKS[track]}`);return false}
@@ -789,6 +793,7 @@ function render(){
 function onEnter(){
   const s=sceneEl(cur);
   s.querySelectorAll('video').forEach(v=>{if(!v.closest('.step'))playVideo(v)});
+  if(autoMusic&&musicTrack&&!finaleOn){const t=trackForScene(cur);if(t!==musicTrack)playMusic(t)}
   if(cur===1)runBoot();
   if(cur===3)runYear();
   if(cur===15){const v=$('#finale-video');if(v.dataset.src6){v.src='media/V5.mp4';delete v.dataset.src6;delete v.dataset.missing;playVideo(v)}togglePortraits(false)}
@@ -875,7 +880,7 @@ const INSTRUCTIONS=`Du er Nova, en varm, kvikk og litt frekk AI-medprogramleder 
 Snakk naturlig norsk (bokmål), med glimt i øyet. Svar kort: 1–3 setninger. Du er på storskjerm foran gjengen, så vær underholdende, men aldri langdryg.
 Du styrer presentasjonen med verktøy. Bruk dem med en gang når verten ber om det, og si gjerne en kort, morsom kommentar etterpå:
 - next_slide / prev_slide / goto_scene for å bla.
-- control_music og set_volume for stemningen (retro90s til DOS og 90-tall, synthwave til AI-delen, finale til slutten).
+- control_music og set_volume for stemningen (musikken bytter selv etter scenen: retro90s, arcade, synthwave, house, trailer og finale. Velger du et spor selv, slutter den å bytte automatisk til verten trykker M).
 - run_agent_mission når noen ber deg finne ut eller undersøke noe på nettet. Oppsummer så resultatet høyt, kort og konkret.
 - generate_image når noen i salen roper ut en idé til et bilde. Kommenter bildet kort og morsomt når det er ferdig.
 Scener: 1 oppstart, 2 Windows 3.11, 3 1992–2016, 4 den spede begynnelsen, 5 Go 2016, 6 hva er AI, 7 gjett neste ord, 8 eksplosjonen, 9 elgen, 10 AI eller ekte, 11 vertens nettsider og ProSale, og hvordan AI er som anabole steroider for en selger: hele ordrekontoret (tilbud, kontrakter, e-signering, ordrebekreftelser, logistikk, faktura, finansiering, e-post, leadsoppfølging) og automatiske innlegg i sosiale medier som på thegiftbox.no, 12 vertens apper SaleM8 og PlanM8, 13 de fleste bruker AI som chat-kompis, men det er bare toppen av isfjellet, så AI-agenter, 14 live agentoppdrag, 15 neste kapittel med vennebilder, 16 live fra salen, 17 slutt.
@@ -895,7 +900,7 @@ const TOOLS=[
  {type:'function',name:'next_slide',description:'Gå til neste steg eller neste scene i presentasjonen.',parameters:{type:'object',properties:{}}},
  {type:'function',name:'prev_slide',description:'Gå til forrige scene.',parameters:{type:'object',properties:{}}},
  {type:'function',name:'goto_scene',description:'Hopp direkte til en scene (1–17).',parameters:{type:'object',properties:{scene_number:{type:'integer',minimum:1,maximum:17}},required:['scene_number']}},
- {type:'function',name:'control_music',description:'Start eller stopp bakgrunnsmusikken.',parameters:{type:'object',properties:{action:{type:'string',enum:['play','stop']},track:{type:'string',enum:['retro90s','synthwave','finale']}},required:['action']}},
+ {type:'function',name:'control_music',description:'Start eller stopp bakgrunnsmusikken.',parameters:{type:'object',properties:{action:{type:'string',enum:['play','stop']},track:{type:'string',enum:['retro90s','arcade','synthwave','house','trailer','finale']}},required:['action']}},
  {type:'function',name:'set_volume',description:'Sett musikkvolumet i prosent (0–100).',parameters:{type:'object',properties:{percent:{type:'integer',minimum:0,maximum:100}},required:['percent']}},
  {type:'function',name:'generate_image',description:'Bytt til scene 16 og lag et ekte AI-bilde live av en idé fra salen. Ta ideen ordrett.',parameters:{type:'object',properties:{idea:{type:'string',description:'Idéen, på norsk.'}},required:['idea']}},
  {type:'function',name:'run_agent_mission',description:'Bytt til scene 14 og kjør et live agentoppdrag med ekte nettsøk. Returnerer resultatet, som du så oppsummerer høyt.',parameters:{type:'object',properties:{prompt:{type:'string',description:'Oppdraget, på norsk.'}},required:['prompt']}}
@@ -991,7 +996,7 @@ async function handleTool(name,argStr,call_id){
       case 'next_slide':next();out.scene=cur;break;
       case 'prev_slide':prev();out.scene=cur;break;
       case 'goto_scene':out.scene=goto(a.scene_number);break;
-      case 'control_music':if(a.action==='stop'){stopMusic();out.music='stopped'}else{out.ok=playMusic(a.track);out.track=musicTrack}break;
+      case 'control_music':if(a.action==='stop'){stopMusic();out.music='stopped'}else{if(a.track)autoMusic=false;out.ok=playMusic(a.track);out.track=musicTrack}break;
       case 'set_volume':setVolume(+a.percent||0);out.volume=Math.round(musicBase*100);break;
       case 'run_agent_mission':{
         if(rt.responseActive)rt.needFollowup=false;
@@ -1151,7 +1156,7 @@ document.addEventListener('keydown',e=>{
   if(k==='ArrowRight'||k===' '||k==='PageDown'){e.preventDefault();next()}
   else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev()}
   else if(k==='f'||k==='F')toggleFs();
-  else if(k==='m'||k==='M'){musicTrack?stopMusic():playMusic(trackForScene(cur))}
+  else if(k==='m'||k==='M'){if(musicTrack)stopMusic();else{autoMusic=true;playMusic(trackForScene(cur))}}
   else if(k==='n'||k==='N'){novaOverride=pip.classList.contains('hidden');updatePip()}
   else if(k==='p'||k==='P'){if(cur===15)togglePortraits()}
   else if(k==='s'||k==='S')toggleFlirt();
