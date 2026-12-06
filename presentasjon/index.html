@@ -66,7 +66,8 @@ body.pip-on .boost,body.pip-on .market{padding-right:calc(clamp(170px,12.5vw,250
 .market .btn{display:inline-flex;margin-top:3vh;text-decoration:none;color:inherit}
 .phone{width:clamp(180px,17vw,330px);aspect-ratio:9/19;border-radius:2.2em;padding:.7em;background:#0b0e16;border:2px solid #2a3145;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 60px rgba(166,107,255,.25)}
 .phone-screen{position:relative;width:100%;height:100%;border-radius:1.6em;overflow:hidden;background:linear-gradient(160deg,#2a1c48,#1c2a48);display:grid;place-items:center;color:#cfd6ea;font-weight:600}
-.phone-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phone-screen video,.phone-screen iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.phone-screen iframe{background:#fff}
 
 /* ---------- 13 · chat-kompis → isfjellet → agenter ---------- */
 .buddy{position:absolute;inset:0;z-index:2;padding:8vh 6vw 12vh;display:grid;grid-template-columns:1.05fr .95fr;grid-template-rows:auto 1fr;column-gap:4vw;transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
@@ -486,7 +487,7 @@ body.portraits-open #nova-pip{opacity:0;pointer-events:none}
       <h2>Før: store summer for én liten annonse.</h2>
       <h2 class="now">Nå: faste innlegg i sosiale medier. Automatisk, på faste tidspunkt.</h2>
       <p class="lead"><b>thegiftbox.no</b> kjører dette allerede. Planlagt en måned fram i tid, med AI-genererte videoer.</p>
-      <a class="btn" id="giftbox-link" target="_blank" rel="noopener">Se et eksempel</a>
+      <a class="btn" id="giftbox-link" target="_blank" rel="noopener">Se reklamestuntet</a>
     </div>
     <div class="phone"><div class="phone-screen">AI-video<video id="giftbox-video" src="media/GB1.mp4" muted playsinline loop preload="metadata"></video></div></div>
   </div>
@@ -781,7 +782,7 @@ function render(){
   $('#progress-bar').style.width=(cur/TOTAL*100)+'%';
   document.body.classList.toggle('retro',cur<=2||cur===17);
   if(cur===7)setBars(step>=1);
-  if(cur===11){const gv=$('#giftbox-video');if(step>=8){if(gv.paused)playVideo(gv)}else gv.pause()}
+  if(cur===11){const gv=$('#giftbox-video');if(step>=8){if(gv.dataset.missing){giftboxEmbed()}else if(gv.paused)playVideo(gv)}else gv.pause()}
   s.querySelectorAll('.step video').forEach(v=>{if(v.closest('.step').classList.contains('shown')&&v.paused)playVideo(v)});
   updatePip();
 }
@@ -835,8 +836,11 @@ const OUTRO='Om bare noen få år kan du bestille meg hjem til deg – og da kan
 let finaleOn=false;
 // Bytt lenken her hvis du vil vise en annen robotvideo
 // Eksempel på AI-generert SoMe-video fra thegiftbox.no (bytt til direkte lenke til innlegget/videoen)
-const GIFTBOX_EXAMPLE='https://thegiftbox.no';
+const GIFTBOX_EXAMPLE='https://www.instagram.com/reel/DfQkSSVIpG6/';
 $('#giftbox-link').href=GIFTBOX_EXAMPLE;
+// Uten media/GB1.mp4: bygg inn Instagram-reelen i mobilen (bare når presentasjonen kjøres lokalt)
+function giftboxEmbed(){const scr=$('.phone-screen');if(!canEmbed||scr.querySelector('iframe'))return;
+  scr.insertAdjacentHTML('beforeend',`<iframe src="${GIFTBOX_EXAMPLE}embed/" title="Reklamestunt fra thegiftbox.no" allow="autoplay; encrypted-media; fullscreen; clipboard-write" allowfullscreen scrolling="no"></iframe>`)}
 // Videoen som vises rett etter Novas siste film (Instagram-reel)
 const END_REEL='DgfAOD_pXPY';
 const END_REEL_URL='https://www.instagram.com/reel/'+END_REEL+'/';

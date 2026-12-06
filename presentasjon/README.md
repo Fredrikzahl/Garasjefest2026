@@ -17,7 +17,7 @@ Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup 
 ## Det som skjer i presentasjonen
 - **Før start:** ventebilde med digitalt regn og «AI update from MrZahl». Det står og går til du trykker → / mellomrom / Enter eller klikker. **F** gir fullskjerm uten å starte. 90-tallsmusikken starter når siden åpnes, eller ved første tastetrykk hvis nettleseren blokkerer lyd (trykk **F** når gjestene kommer). **M** slår den av og på.
 - **Scene 1:** DOS starter, skriver `type welcome.txt`, og en blå DOS-boks skriver ut den engelske velkomsten til garasjefesten hos Marko, med et blinkende **CHEERS!** til slutt. Trykker du → før den er ferdig, hopper den rett til slutten. Neste trykk skriver `WIN`. Teksten ligger i `WELCOME` i index.html.
-- **Scene 11 (etter ProSale):** «For en selger er AI som en vektløfter på anabole steroider.» Neste trykk: hele ordrekontoret dukker opp (tilbud, kontrakter, e-signering, ordrebekreftelser, oppfølging under leveransen, logistikk, faktura og betaling, finansieringssøknader, e-poster, oppfølging av leads). Neste: «Én selger. En 10-manns jobb.» Neste: markedsføring, før og nå, med thegiftbox.no og en mobil som viser en AI-video. **Legg inn eksempelet:** lagre videoen som `media/GB1.mp4` (stående 9:16), og sett lenken i `GIFTBOX_EXAMPLE` i index.html.
+- **Scene 11 (etter ProSale):** «For en selger er AI som en vektløfter på anabole steroider.» Neste trykk: hele ordrekontoret dukker opp (tilbud, kontrakter, e-signering, ordrebekreftelser, oppfølging under leveransen, logistikk, faktura og betaling, finansieringssøknader, e-poster, oppfølging av leads). Neste: «Én selger. En 10-manns jobb.» Neste: markedsføring, før og nå, med thegiftbox.no og en mobil som viser en AI-video. Mobilen viser reklamestuntet fra Instagram (instagram.com/reel/DfQkSSVIpG6) når du kjører lokalt, og knappen «Se reklamestuntet» går dit. Vil du heller ha videofila rett i mobilen (spiller automatisk, uten nett), lagre den som `media/GB1.mp4` (stående 9:16). Lenken står i `GIFTBOX_EXAMPLE`.
 - **Scene 13:** «De fleste bruker AI som en chat-kompis» med typiske chat-spørsmål som dukker opp. Neste trykk: «Det er kjempebra.» Neste: «Men det er bare toppen av isfjellet», og alt under vannflaten kommer fram. Deretter går den over til agentdelen («AI som ikke bare svarer. Den gjør.»).
 - **Scene 2 → 3:** skjermen slukkes som en gammel CRT før tidsreisen starter.
 - **Tekstscenene:** et levende nevralt nettverk pulserer i bakgrunnen.
@@ -30,7 +30,7 @@ Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup 
 ## Mediefiler i `media/` (alt som mangler, får en pen reserve)
 | Fil | Innhold | Status |
 |---|---|---|
-| GB1.mp4 | Eksempel på AI-generert SoMe-video fra thegiftbox.no (stående) | ⏳ fra deg |
+| GB1.mp4 | Valgfritt: reklamestuntet som videofil (ellers bygges Instagram-reelen inn) | valgfritt |
 | nova_avatar.jpg, nova_loop.mp4, nova_loop2.mp4 | Nova i bilde-i-bilde. De to klippene går etter hverandre i loop med myk overgang (klipp 2: Nova i kveldsantrekk). | ✅ |
 | nova_outro.mp4 | Nova sier avslutningsreplikken på norsk (Veo 3.1 med lyd) | ✅ – lytt gjennom én gang |
 | F1–F5.jpg / F1–F5_era.jpg | Vennene i dag / i 1996, 2003, 2009, 2016, 2026 | ✅ |
