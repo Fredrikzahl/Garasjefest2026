@@ -1,0 +1,14 @@
+{
+  "tittel": "Garasjefest-quiz",
+  "deltakere": 6,
+  "sekunder": 20,
+  "sporsmal": [
+    { "tekst": "AI eller ekte foto?", "bilde": "media/Q1.jpg", "svar": ["Generert av AI", "Ekte foto"], "riktig": 0, "sekunder": 15 },
+    { "tekst": "AI eller ekte foto?", "bilde": "media/Q2.jpg", "svar": ["Generert av AI", "Ekte foto"], "riktig": 1, "sekunder": 15 },
+    { "tekst": "AI eller ekte foto?", "bilde": "media/Q3.jpg", "svar": ["Generert av AI", "Ekte foto"], "riktig": 0, "sekunder": 15 },
+    { "tekst": "Hvilket år ble ChatGPT lansert?", "svar": ["2019", "2020", "2022", "2024"], "riktig": 2, "fakta": "30. november 2022." },
+    { "tekst": "Hvor lang tid brukte ChatGPT på å nå én million brukere?", "svar": ["5 dager", "5 uker", "5 måneder", "1 år"], "riktig": 0, "fakta": "Netflix brukte tre og et halvt år." },
+    { "tekst": "Når slo datamaskinen Deep Blue sjakkmesteren Kasparov?", "svar": ["1985", "1997", "2005", "2011"], "riktig": 1 },
+    { "tekst": "Hvem jobber JARVIS for i filmene?", "svar": ["Batman", "Tony Stark", "James Bond", "Luke Skywalker"], "riktig": 1, "fakta": "I kveld jobber han for verten." }
+  ]
+}

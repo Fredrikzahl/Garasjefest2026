@@ -12,8 +12,22 @@
 Nova kan bla («neste», «gå til scene 9»), styre musikken («spill synthwave», «skru ned til 30 prosent»), kjøre live oppdrag med nettsøk («Nova, finn ut …») og lage bilder live («Nova, lag et bilde av …»).
 Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup på scene 14 og 16.
 
+## Quizen (scene 10): gjestene svarer på mobilen
+1. Macen og gjestenes mobiler må være på **samme Wi-Fi** (gjestenett som isolerer enhetene virker ikke; da kan du dele nett fra mobilen din og koble Macen og de andre til den).
+2. Første gang serveren startes, spør macOS om **node** skal få ta imot innkommende tilkoblinger. Trykk **Tillat**.
+3. På scene 10 viser TV-en en QR-kode og adressen under. Gjestene skanner, skriver navnet sitt og dukker opp på TV-en (seks plasser, flere får plass).
+4. **→** starter første spørsmål. Gjestene svarer på mobilen, TV-en teller ned. Når alle har svart eller tida er ute, vises fasiten med hvem som svarte hva. **→** viser poengtavla, **→** neste spørsmål. Etter siste spørsmål kommer pallen med konfetti, og Jarvis kårer vinneren. **→** går videre til scene 11.
+5. Poeng: 500–1000 for riktig svar, mer jo raskere. Tre riktige på rad gir 100 i bonus.
+6. **R R** (to trykk) nullstiller poengene og starter quizen på nytt; spillerne er fortsatt med.
+7. Spørsmålene står i **`quiz.json`** (tekst, 2–4 svar, `riktig` er nummeret på riktig svar talt fra 0, valgfritt bilde, sekunder og en fakta-linje som vises med fasiten). Endringer leses inn når quizen nullstilles eller serveren startes.
+8. Mobilene når bare quizen og bildene den bruker, ikke resten av presentasjonen eller nøklene dine.
+9. Uten server (åpnet som fil) vises den gamle «rekk opp hånda»-versjonen.
+
+## Ytelse
+Presentasjonen laster video og musikk for neste scene mens du står på den forrige, i stedet for alt ved oppstart. Bakgrunnseffektene er tegnet så lett som mulig. For best resultat: kjør fra Macen med `Start presentasjon.command` (ikke Claude-lenken), bruk Chrome i fullskjerm (**F**), lukk andre tunge programmer, og ha Macen på strøm.
+
 ## Taster
-→ / mellomrom: neste · ←: forrige · F: fullskjerm · hold V: snakk · M: musikk · N: vis/skjul Nova · B: backup
+→ / mellomrom: neste (på scene 10: styrer quizen) · ←: forrige · **R R** på scene 10: nullstill quizen · F: fullskjerm · hold V: snakk · M: musikk · N: vis/skjul Nova · B: backup
 **Y** på scene 17: vis/skjul sluttvideoen (Instagram) · hold **J**: snakk med Jarvis · **S**: Novas sjarmemodus av/på (flørtende, men stueren; på som standard, kan slås av midt i samtalen) · **P** på scene 15: første trykk viser vennene i dag, andre trykk ruller inn epokeportrettene, tredje lukker.
 
 ## Det som skjer i presentasjonen

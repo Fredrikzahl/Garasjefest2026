@@ -36,7 +36,7 @@ h2{font-size:clamp(36px,4.6vw,88px)}
 @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
 .cards{display:grid;gap:1.4vw;margin-top:4vh}
 .c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
-.card{padding:clamp(16px,1.6vw,32px);border-radius:18px;background:rgba(14,18,34,.72);backdrop-filter:blur(12px);border:1px solid rgba(62,230,255,.28);box-shadow:0 0 50px rgba(62,230,255,.08)}
+.card{padding:clamp(16px,1.6vw,32px);border-radius:18px;background:rgba(12,16,30,.88);border:1px solid rgba(62,230,255,.28);box-shadow:0 0 50px rgba(62,230,255,.08)}
 .card b{display:block;font:700 clamp(14px,1vw,19px)/1.2 JetBrains Mono,monospace;color:var(--cy);letter-spacing:.05em;margin-bottom:1vh}
 .card strong{display:block;font-size:clamp(22px,2.1vw,40px);font-weight:600;line-height:1.15}
 .card span{display:block;color:#c3cadb;font-size:clamp(16px,1.25vw,24px);margin-top:.8vh}
@@ -46,7 +46,7 @@ h2{font-size:clamp(36px,4.6vw,88px)}
 #jarvis canvas{width:100%;height:100%;display:block;border-radius:50%}
 #jarvis .jl{position:absolute;left:50%;bottom:-.3em;transform:translateX(-50%);font:700 clamp(10px,.7vw,13px)/1 JetBrains Mono,monospace;letter-spacing:.22em;color:#9fdcff;text-shadow:0 0 12px rgba(80,170,255,.8);white-space:nowrap}
 #jarvis.listening .jl{color:#ff8a8a;text-shadow:0 0 12px rgba(255,80,80,.8)}
-#jarvis-caption{position:absolute;right:calc(100% + 1.2vw);top:50%;transform:translateY(-50%) translateX(10px);width:max-content;max-width:min(34vw,560px);padding:.75em 1em;border-radius:14px 14px 4px 14px;background:rgba(8,16,34,.86);border:1px solid rgba(110,180,255,.45);box-shadow:0 0 40px rgba(60,140,255,.25);backdrop-filter:blur(10px);color:#e8f2ff;font-size:clamp(15px,1.15vw,22px);line-height:1.35;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+#jarvis-caption{position:absolute;right:calc(100% + 1.2vw);top:50%;transform:translateY(-50%) translateX(10px);width:max-content;max-width:min(34vw,560px);padding:.75em 1em;border-radius:14px 14px 4px 14px;background:rgba(8,16,34,.86);border:1px solid rgba(110,180,255,.45);box-shadow:0 0 40px rgba(60,140,255,.25);color:#e8f2ff;font-size:clamp(15px,1.15vw,22px);line-height:1.35;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
 #jarvis-caption.on{opacity:1;transform:translateY(-50%)}
 #jarvis-caption b{display:block;font:700 .7em/1 JetBrains Mono,monospace;letter-spacing:.18em;color:#7cc4ff;margin-bottom:.45em}
 body:not(.pip-on) #jarvis,body.portraits-open #jarvis,body.finale #jarvis,body.standby #jarvis{opacity:0;transform:scale(.6);pointer-events:none}
@@ -88,7 +88,7 @@ body.pip-on .boost,body.pip-on .market{padding-right:calc(clamp(170px,12.5vw,250
 .chat{display:flex;flex-direction:column;gap:1.3vh;align-items:flex-end;align-self:start;transform-origin:50% 0;transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1),filter .9s}
 .chat .cq,.chat .ca{max-width:30em;padding:.7em 1em;border-radius:1.1em;font-size:clamp(16px,1.3vw,25px);line-height:1.3;opacity:0;transform:translateY(14px) scale(.96)}
 .chat .cq{background:#2b6bff;color:#fff;border-bottom-right-radius:.3em}
-.chat .ca{align-self:flex-start;background:rgba(230,236,255,.13);color:#dfe5f3;border-bottom-left-radius:.3em;backdrop-filter:blur(8px)}
+.chat .ca{align-self:flex-start;background:rgba(230,236,255,.13);color:#dfe5f3;border-bottom-left-radius:.3em}
 .active .chat .cq,.active .chat .ca{animation:bubble .5s cubic-bezier(.2,.9,.3,1.2) forwards}
 .active .chat>:nth-child(1){animation-delay:.6s}.active .chat>:nth-child(2){animation-delay:1.6s}.active .chat>:nth-child(3){animation-delay:2.6s}
 .active .chat>:nth-child(4){animation-delay:3.5s}.active .chat>:nth-child(5){animation-delay:4.4s}.active .chat>:nth-child(6){animation-delay:5.2s}
@@ -171,6 +171,100 @@ body.pip-on .boost,body.pip-on .market{padding-right:calc(clamp(170px,12.5vw,250
 .q .tag{position:absolute;left:0;right:0;bottom:0;padding:2vh 1vw;text-align:center;font:800 clamp(20px,1.9vw,36px)/1.1 Sora;letter-spacing:.02em;transform:translateY(105%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .q .tag.shown{transform:none}
 .tag.ai{background:linear-gradient(0deg,rgba(166,107,255,.96),rgba(166,107,255,.7))}.tag.real{background:linear-gradient(0deg,rgba(43,212,125,.96),rgba(43,212,125,.7))}
+/* ---------- Direktequiz (scene 10) ---------- */
+#lq{position:absolute;inset:0;z-index:3;display:none;padding:7vh 5vw 6vh}
+.scene[data-scene="10"].quiz-live #lq{display:block}
+.scene[data-scene="10"].quiz-live .quiz-fallback{display:none}
+body.pip-on #lq{padding-right:calc(clamp(170px,12.5vw,250px) + 4.5vw)}
+#lq>div{position:absolute;inset:inherit;padding:inherit;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateY(2vh);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+#lq[data-phase="lobby"] .lq-lobby,#lq:is([data-phase="question"],[data-phase="reveal"]) .lq-q,#lq[data-phase="board"] .lq-board,#lq[data-phase="podium"] .lq-podium{opacity:1;pointer-events:auto;transform:none}
+:root{--a0:#3ee6ff;--a1:#a66bff;--a2:#ffc23d;--a3:#ff5fa2}
+/* Lobby */
+.lq-lobby{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto;column-gap:5vw;row-gap:5vh;align-items:center}
+.lq-lobby h2{font-size:clamp(44px,5.4vw,104px);line-height:.98;letter-spacing:-.03em}
+.lq-lobby .lead{margin-top:3vh;max-width:30ch}
+.lq-url{margin-top:3vh;font:700 clamp(16px,1.3vw,26px)/1.2 JetBrains Mono,monospace;color:var(--cy)}
+.lq-qr{position:relative;width:clamp(260px,26vh,420px);aspect-ratio:1;padding:clamp(12px,1.2vw,22px);border-radius:26px;background:#fff;
+  box-shadow:0 0 0 2px rgba(62,230,255,.6),0 0 80px rgba(62,230,255,.35),0 40px 90px rgba(0,0,0,.6)}
+.lq-qr img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.lq-qr::after{content:"";position:absolute;inset:-14px;border-radius:34px;border:2px solid rgba(166,107,255,.55);animation:lqPulse 2.4s ease-in-out infinite}
+@keyframes lqPulse{0%,100%{opacity:.25;transform:scale(.985)}50%{opacity:1;transform:scale(1.01)}}
+.lq-seats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:1.6vw;align-items:flex-end}
+.seat{width:clamp(96px,8.4vw,160px);display:flex;flex-direction:column;align-items:center;gap:1.2vh}
+.seat .av{width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(46px,4.2vw,84px);border:3px dashed rgba(255,255,255,.16);color:rgba(255,255,255,.2)}
+.seat .nm{font:700 clamp(15px,1.15vw,22px)/1.1 Sora;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+.seat.in .av{border:0;box-shadow:0 0 0 4px rgba(255,255,255,.12),0 18px 50px rgba(0,0,0,.55);animation:lqPop .7s cubic-bezier(.2,1.6,.3,1) both}
+.seat.in .nm{color:#fff}.seat.in .av{color:#fff}
+@keyframes lqPop{0%{transform:scale(.2);opacity:0}100%{transform:none;opacity:1}}
+.lq-count{font:700 clamp(16px,1.2vw,24px)/1 JetBrains Mono,monospace;color:var(--dim);margin-left:auto;align-self:center}
+/* Spørsmål */
+.lq-top{display:flex;align-items:center;gap:2vw}
+.lq-num{font:700 clamp(16px,1.2vw,24px)/1 JetBrains Mono,monospace;color:var(--cy);letter-spacing:.06em}
+.lq-ring{margin-left:auto;position:relative;width:clamp(84px,7vw,132px);aspect-ratio:1}
+.lq-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.lq-ring circle{fill:none;stroke-width:9}
+.lq-ring .bg{stroke:rgba(255,255,255,.1)}.lq-ring .fg{stroke:var(--cy);stroke-linecap:round;transition:stroke .3s}
+.lq-ring span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:800 clamp(30px,2.8vw,54px)/1 Sora}
+.lq-ring.hurry .fg{stroke:var(--hot)}.lq-ring.hurry span{color:var(--hot);animation:lqBeat 1s ease-in-out infinite}
+@keyframes lqBeat{50%{transform:scale(1.12)}}
+#lq[data-phase="reveal"] .lq-ring{opacity:0;transition:opacity .4s}
+.lq-text{margin-top:2.4vh;font-size:clamp(34px,3.7vw,72px);line-height:1.04;letter-spacing:-.02em;max-width:24ch}
+.lq-body{flex:1;min-height:0;display:flex;gap:2.4vw;margin-top:3.4vh}
+.lq-img{flex:0 0 auto;height:100%;aspect-ratio:4/5;border-radius:20px;object-fit:cover;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.lq-opts{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:1.4vw}
+.lq-opts.two{grid-template-columns:minmax(0,1fr)}
+.lq-opt{position:relative;overflow:hidden;border-radius:22px;padding:2.4vh 1.8vw;display:flex;flex-direction:column;justify-content:space-between;color:#05060b;
+  transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1),filter .6s,box-shadow .6s}
+.lq-opt[data-i="0"]{background:var(--a0)}.lq-opt[data-i="1"]{background:var(--a1);color:#fff}.lq-opt[data-i="2"]{background:var(--a2)}.lq-opt[data-i="3"]{background:var(--a3);color:#fff}
+.lq-opt .t{flex:1;display:flex;align-items:center;gap:1.2vw;font:800 clamp(26px,2.5vw,50px)/1.05 Sora}
+.lq-opt .t b{flex:none;width:1.5em;height:1.5em;border-radius:.35em;display:grid;place-items:center;background:rgba(5,6,11,.18);font-size:.8em}
+.lq-opt .who{display:flex;flex-wrap:wrap;gap:.6vw;min-height:clamp(40px,3.2vw,60px);align-items:flex-end}
+.lq-opt .who i{font-style:normal;width:clamp(40px,3.2vw,60px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(22px,1.9vw,36px);box-shadow:0 0 0 3px rgba(5,6,11,.35);animation:lqPop .6s cubic-bezier(.2,1.6,.3,1) both}
+.lq-opt .n{position:absolute;right:1.6vw;bottom:1.8vh;font:800 clamp(30px,3vw,60px)/1 Sora;opacity:0;transition:opacity .5s .3s}
+#lq[data-phase="reveal"] .lq-opt .n{opacity:.85}
+#lq[data-phase="reveal"] .lq-opt:not(.right){opacity:.28;filter:saturate(.3);transform:scale(.97)}
+#lq[data-phase="reveal"] .lq-opt.right{transform:scale(1.02);box-shadow:0 0 0 5px #fff,0 0 90px rgba(255,255,255,.35)}
+#lq[data-phase="reveal"] .lq-opt.right .t::after{content:"✓";margin-left:auto;font-size:1.2em}
+.lq-fact{margin-top:2vh;font-size:clamp(18px,1.5vw,30px);color:#cdd3e2;min-height:1.3em;opacity:0;transition:opacity .6s .6s}
+#lq[data-phase="reveal"] .lq-fact{opacity:1}
+.lq-strip{display:flex;align-items:center;gap:1vw;margin-top:2.4vh}
+.lq-strip i{font-style:normal;position:relative;width:clamp(44px,3.6vw,68px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(24px,2vw,40px);filter:grayscale(1) brightness(.5);opacity:.6;transition:filter .4s,opacity .4s,transform .4s cubic-bezier(.2,1.6,.3,1)}
+.lq-strip i.done{filter:none;opacity:1;transform:translateY(-6px)}
+.lq-strip i.done::after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#04120a;font:800 14px/22px Sora;text-align:center}
+.lq-strip span{font:700 clamp(15px,1.15vw,22px)/1 JetBrains Mono,monospace;color:var(--dim);margin-left:1vw}
+#lq[data-phase="reveal"] .lq-strip{opacity:0}
+/* Poengtavle */
+.lq-board h2{margin-bottom:3vh}
+.lq-rows{position:relative;flex:1}
+.lq-row{position:absolute;left:0;right:0;height:var(--rh);display:flex;align-items:center;gap:1.6vw;padding:0 1.6vw;border-radius:18px;background:rgba(255,255,255,.05);
+  transition:transform 1.1s cubic-bezier(.6,0,.2,1),background .6s}
+.lq-row.first{background:linear-gradient(90deg,rgba(255,194,61,.28),rgba(255,194,61,.04))}
+.lq-row .r{width:2.2ch;font:800 clamp(26px,2.4vw,46px)/1 Sora;color:var(--dim)}
+.lq-row .a{width:calc(var(--rh)*.72);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:calc(var(--rh)*.42)}
+.lq-row .nm{flex:1;font:700 clamp(24px,2.1vw,42px)/1 Sora;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lq-row .g{font:700 clamp(18px,1.4vw,28px)/1 JetBrains Mono,monospace;color:var(--ok);opacity:0;transform:translateX(-10px);transition:opacity .5s,transform .5s}
+.lq-row .g.on{opacity:1;transform:none}
+.lq-row .mv{font:700 clamp(16px,1.2vw,24px)/1 JetBrains Mono,monospace;width:3ch;color:var(--ok)}
+.lq-row .mv.dn{color:var(--hot)}
+.lq-row .s{width:6ch;text-align:right;font:800 clamp(26px,2.4vw,46px)/1 JetBrains Mono,monospace;font-variant-numeric:tabular-nums}
+/* Pallen */
+.lq-podium{align-items:center}
+.lq-podium .kicker{align-self:flex-start}
+.lq-stage{flex:1;width:100%;display:flex;justify-content:center;align-items:flex-end;gap:1.6vw}
+.pod{width:clamp(180px,16vw,320px);display:flex;flex-direction:column;align-items:center;gap:1.4vh;opacity:0;transform:translateY(8vh);transition:opacity .8s,transform 1s cubic-bezier(.2,.9,.2,1)}
+.pod.up{opacity:1;transform:none}
+.pod .a{margin-bottom:1vh;width:62%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(56px,5.4vw,110px);box-shadow:0 0 0 5px rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.6)}
+.pod .nm{font:800 clamp(24px,2.2vw,44px)/1.05 Sora;text-align:center}
+.pod .s{font:700 clamp(18px,1.4vw,28px)/1 JetBrains Mono,monospace;color:var(--dim)}
+.pod .blk{width:100%;border-radius:18px 18px 0 0;display:grid;place-items:start center;padding-top:2vh;font:900 clamp(50px,5vw,100px)/1 Sora;color:rgba(5,6,11,.55)}
+.pod.p1 .blk{height:30vh;background:linear-gradient(180deg,#ffd36b,#c58a12)}
+.pod.p2 .blk{height:21vh;background:linear-gradient(180deg,#e6ecf8,#8b97ad)}
+.pod.p3 .blk{height:15vh;background:linear-gradient(180deg,#f0a56b,#9a5523)}
+.pod.p1 .a{width:76%;box-shadow:0 0 0 6px #ffd36b,0 0 100px rgba(255,211,107,.55)}
+.lq-rest{display:flex;gap:2vw;margin-top:2vh;font:700 clamp(16px,1.2vw,24px)/1 JetBrains Mono,monospace;color:var(--dim);opacity:0;transition:opacity .8s}
+.lq-rest.on{opacity:1}
+#lq-confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+@media (prefers-reduced-motion:reduce){.seat.in .av,.lq-opt .who i,.lq-qr::after,.lq-ring.hurry span{animation:none}.lq-row{transition:none}}
 /* ---------- Prosjekter ---------- */
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6vw;margin-top:3.5vh}
 .site{border-radius:14px;overflow:hidden;background:#10141f;box-shadow:0 24px 60px rgba(0,0,0,.5)}
@@ -195,7 +289,7 @@ body.pip-on .boost,body.pip-on .market{padding-right:calc(clamp(170px,12.5vw,250
 #nova-mission-output{margin-top:2.4vh;height:38vh;overflow:auto;padding:22px 26px;border-radius:14px;background:#03050a;border:1px solid rgba(62,230,255,.25);font:clamp(16px,1.25vw,24px)/1.5 JetBrains Mono,monospace;color:#cfe9ef;white-space:pre-wrap}
 #nova-mission-output .dim{color:#6f7a90}#nova-mission-output .ok{color:var(--ok)}#nova-mission-output .cy{color:var(--cy)}#nova-mission-output .err{color:var(--hot)}
 /* ---------- Finale / portretter ---------- */
-#portrait-overlay{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(3,5,10,.72);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .6s}
+#portrait-overlay{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(3,5,10,.88);opacity:0;pointer-events:none;transition:opacity .6s}
 #portrait-overlay.open{opacity:1;pointer-events:auto}
 .portraits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2vw;width:min(1600px,90vw)}
 .portrait{border-radius:16px;overflow:hidden;background:#151b2c;box-shadow:0 24px 60px rgba(0,0,0,.6);transform:translateY(30px);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s}
@@ -223,7 +317,7 @@ body.pip-on .boost,body.pip-on .market{padding-right:calc(clamp(170px,12.5vw,250
 #nova-pip .nv{transition:opacity .7s ease}#nova-pip .nv.off{opacity:0}
 #nova-pip video,#nova-pip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
 #nova-pip .orb{position:absolute;inset:0;display:grid;place-items:center;font:800 64px/1 Sora;color:var(--cy);text-shadow:0 0 40px var(--cy)}
-.pip-badge{position:absolute;left:12px;top:12px;z-index:4;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(5,6,11,.72);backdrop-filter:blur(8px);font:700 13px/1 JetBrains Mono,monospace;letter-spacing:.08em}
+.pip-badge{position:absolute;left:12px;top:12px;z-index:4;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(5,6,11,.86);font:700 13px/1 JetBrains Mono,monospace;letter-spacing:.08em}
 .pip-badge b{color:var(--cy)}.pip-badge i{font-style:normal;background:var(--hot);color:#fff;padding:3px 6px;border-radius:5px}
 #nova-caption{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;padding:8px 12px;border-radius:10px;background:rgba(5,6,11,.78);font-size:15px;line-height:1.35;max-height:40%;overflow:hidden;display:none}
 #nova-caption.on{display:block}
@@ -239,7 +333,7 @@ body.finale .scene[data-scene="17"] pre{opacity:0;transition:opacity 1s}
 /* ---------- Dock / HUD ---------- */
 #cohost-dock{position:fixed;left:18px;bottom:16px;z-index:50;display:flex;gap:10px;align-items:center;opacity:.85;transition:opacity .4s}
 #cohost-dock:hover{opacity:1}
-.dock-btn{min-width:48px;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,22,.78);backdrop-filter:blur(8px);cursor:pointer;font:600 15px/1 Sora;display:inline-flex;align-items:center;gap:8px}
+.dock-btn{min-width:48px;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,22,.9);cursor:pointer;font:600 15px/1 Sora;display:inline-flex;align-items:center;gap:8px}
 .dock-btn:focus-visible{outline:3px solid var(--cy)}
 #ptt-btn.on{border-color:var(--hot);background:rgba(255,59,92,.25)}
 #ptt-btn .dot{width:10px;height:10px;border-radius:50%;background:#556}
@@ -285,7 +379,7 @@ body.pip-on .scene .wrap{width:min(1560px,calc(100% - 5vw));margin-left:5vw}
 #standby.leaving{opacity:0;filter:brightness(3) blur(6px)}
 body.standby #cohost-dock,body.standby #hud,body.standby #progress-bar{opacity:0;pointer-events:none}
 /* Etter Nova: ekte hjemmerobot */
-#robot{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:rgba(3,5,10,.86);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .9s}
+#robot{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:rgba(3,5,10,.94);opacity:0;pointer-events:none;transition:opacity .9s}
 #robot.open{opacity:1;pointer-events:auto}
 #robot .box{width:min(1300px,88vw);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto auto 1fr;column-gap:4vw;row-gap:2.4vh;align-items:center;justify-items:start}
 #robot .box>:not(.frame){grid-column:1}
@@ -364,7 +458,7 @@ body.portraits-open #nova-pip{opacity:0;pointer-events:none}
 
 <!-- 3 · 1992 → 2016 -->
 <section class="scene" data-scene="3" data-steps="3">
-  <video class="media-bg zoom" src="media/V1.mp4" poster="media/B1.jpg" muted playsinline preload="auto"></video>
+  <video class="media-bg zoom" src="media/V1.mp4" poster="media/B1.jpg" muted playsinline preload="metadata"></video>
   <img class="media-bg zoom step" data-step="2" src="media/B2.jpg" alt="" style="transform:none;transition:opacity 2.2s ease">
   <div class="shade"></div>
   <div class="wrap bottom">
@@ -404,7 +498,7 @@ body.portraits-open #nova-pip{opacity:0;pointer-events:none}
 
 <!-- 6 · Hva er AI -->
 <section class="scene" data-scene="6" data-steps="3">
-  <video class="media-bg zoom" src="media/V2.mp4" poster="media/B3.jpg" muted playsinline loop preload="auto"></video>
+  <video class="media-bg zoom" src="media/V2.mp4" poster="media/B3.jpg" muted playsinline loop preload="metadata"></video>
   <div class="shade"></div>
   <div class="wrap bottom">
     <h1 class="glow">Hva er egentlig AI?</h1>
@@ -448,20 +542,51 @@ body.portraits-open #nova-pip{opacity:0;pointer-events:none}
     <div class="tri">
       <figure class="step" data-step="1"><img class="f2015" src="media/B4.jpg" alt=""><figcaption>2015</figcaption></figure>
       <figure class="step" data-step="2"><img class="f2022" src="media/B4.jpg" alt=""><figcaption>2022</figcaption></figure>
-      <figure class="step" data-step="3"><video src="media/V3.mp4" poster="media/B4.jpg" muted playsinline loop preload="auto"></video><figcaption>2026</figcaption></figure>
+      <figure class="step" data-step="3"><video src="media/V3.mp4" poster="media/B4.jpg" muted playsinline loop preload="metadata"></video><figcaption>2026</figcaption></figure>
     </div>
   </div>
 </section>
 
 <!-- 10 · AI eller ekte -->
 <section class="scene" data-scene="10" data-steps="3" style="background:#07080f">
-  <div class="wrap">
+  <div class="wrap quiz-fallback">
     <p class="kicker">STEM MED HÅNDA</p>
     <h2>AI eller ekte foto?</h2>
     <div class="quiz">
       <div class="q"><img src="media/Q1.jpg" alt=""><span class="num">1</span><div class="tag ai step" data-step="1">GENERERT AV AI</div></div>
       <div class="q"><img src="media/Q2.jpg" alt=""><span class="num">2</span><div class="tag real step" data-step="2">EKTE FOTO</div></div>
       <div class="q"><img src="media/Q3.jpg" alt=""><span class="num">3</span><div class="tag ai step" data-step="3">GENERERT AV AI</div></div>
+    </div>
+  </div>
+  <div id="lq" data-phase="lobby" aria-live="polite">
+    <div class="lq-lobby">
+      <div>
+        <p class="kicker">DIREKTEQUIZ</p>
+        <h2>Ta fram mobilen.</h2>
+        <p class="lead">Skann koden med kameraet og skriv navnet ditt. Riktig svar gir poeng, raskt svar gir flere.</p>
+        <p class="lq-url" id="lq-url"></p>
+      </div>
+      <figure class="lq-qr"><img id="lq-qr" alt="QR-kode til quizen"></figure>
+      <div class="lq-seats" id="lq-seats"></div>
+    </div>
+    <div class="lq-q">
+      <div class="lq-top"><span class="lq-num" id="lq-num"></span>
+        <div class="lq-ring" id="lq-ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="lq-arc" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg><span id="lq-sec"></span></div></div>
+      <h2 class="lq-text" id="lq-text"></h2>
+      <div class="lq-body"><img class="lq-img" id="lq-img" alt=""><div class="lq-opts" id="lq-opts"></div></div>
+      <p class="lq-fact" id="lq-fact"></p>
+      <div class="lq-strip" id="lq-strip"></div>
+    </div>
+    <div class="lq-board">
+      <p class="kicker" id="lq-bnum"></p>
+      <h2>Poengtavla</h2>
+      <div class="lq-rows" id="lq-rows"></div>
+    </div>
+    <div class="lq-podium">
+      <p class="kicker">KVELDENS AI-MESTER</p>
+      <div class="lq-stage" id="lq-stage"></div>
+      <div class="lq-rest" id="lq-rest"></div>
+      <canvas id="lq-confetti"></canvas>
     </div>
   </div>
 </section>
@@ -570,7 +695,7 @@ body.portraits-open #nova-pip{opacity:0;pointer-events:none}
 
 <!-- 15 · Neste kapittel -->
 <section class="scene" data-scene="15" data-steps="1">
-  <video class="media-bg zoom" id="finale-video" src="media/V5.mp4" poster="media/B6.jpg" muted playsinline preload="auto"></video>
+  <video class="media-bg zoom" id="finale-video" src="media/V5.mp4" poster="media/B6.jpg" muted playsinline preload="metadata"></video>
   <div class="shade"></div>
   <div class="wrap bottom">
     <h1 class="glow">Det neste kapittelet …</h1>
@@ -598,7 +723,7 @@ body.portraits-open #nova-pip{opacity:0;pointer-events:none}
     </div>
     <div class="gen-box">
       <canvas id="gen-canvas" width="1536" height="1024" aria-hidden="true"></canvas>
-      <video id="gen-video" src="media/V7_backup.mp4" muted playsinline loop preload="auto"></video>
+      <video id="gen-video" src="media/V7_backup.mp4" muted playsinline loop preload="metadata"></video>
       <div id="gen-status" class="lead">Rop ut en idé – AI tegner den her, live.</div>
       <div id="gen-caption"></div>
       <div class="gen-prog" id="gen-prog"></div>
@@ -676,7 +801,7 @@ Medprogramleder: Nova.
     <label for="eleven-voice">Stemme-ID (tom = «George», britisk)</label>
     <input id="eleven-voice" type="text" autocomplete="off" placeholder="JBFqnCBsd6RMkjVDRZzb">
     <div class="row"><button class="btn" type="button" id="jarvis-test">Test Jarvis</button></div>
-    <div class="keys"><kbd>→</kbd>/<kbd>Mellomrom</kbd> neste · <kbd>←</kbd> forrige · <kbd>F</kbd> fullskjerm · hold <kbd>V</kbd> snakk · <kbd>M</kbd> musikk · <kbd>N</kbd> Nova · <kbd>P</kbd> vennebilder (to trykk: epoker) · <kbd>B</kbd> backup · <kbd>Y</kbd> sluttvideo (Instagram) · <kbd>S</kbd> Novas sjarmemodus · hold <kbd>J</kbd> snakk med Jarvis</div>
+    <div class="keys"><kbd>→</kbd>/<kbd>Mellomrom</kbd> neste · <kbd>←</kbd> forrige · <kbd>F</kbd> fullskjerm · hold <kbd>V</kbd> snakk · <kbd>M</kbd> musikk · <kbd>N</kbd> Nova · <kbd>P</kbd> vennebilder (to trykk: epoker) · <kbd>B</kbd> backup · <kbd>Y</kbd> sluttvideo (Instagram) · <kbd>→</kbd> på scene 10 styrer quizen · <kbd>R</kbd><kbd>R</kbd> nullstill quizen · <kbd>S</kbd> Novas sjarmemodus · hold <kbd>J</kbd> snakk med Jarvis</div>
   </div>
 </div>
 
@@ -699,7 +824,7 @@ function playVideo(v,restart=true){if(!v||v.dataset.missing)return;try{if(restar
 /* ================= Musikk ================= */
 const TRACKS={retro90s:'media/music_90s.mp3',arcade:'media/music_arcade.mp3',synthwave:'media/music_synth.mp3',house:'media/music_house.mp3',trailer:'media/music_trailer.mp3',finale:'media/music_finale.mp3'};
 const NAMES={retro90s:'90-tall',arcade:'Arkade',synthwave:'Synthwave',house:'House',trailer:'Trailer',finale:'Finale'};
-const players={};for(const k in TRACKS){const a=new Audio(TRACKS[k]);a.loop=true;a.volume=0;a.preload='auto';a.addEventListener('error',()=>{a.dataset.missing='1'});players[k]=a}
+const players={};for(const k in TRACKS){const a=new Audio(TRACKS[k]);a.loop=true;a.volume=0;a.preload=k==='retro90s'?'auto':'metadata';a.addEventListener('error',()=>{a.dataset.missing='1'});players[k]=a}
 let musicTrack=null, musicBase=.55, ducked=false, fadeRAF=null;
 const pill=$('#music-pill');
 function fadeMusicTo(target,ms=900){
@@ -783,19 +908,21 @@ function togglePortraits(force){
 
 // Nevralt nettverk: ett lerret som flyttes inn i aktive tekstscener
 const FX_SCENES=new Set([4,7,8,10,11,12,14,16]);
-const fx=document.createElement('canvas');fx.id='fx';const fxc=fx.getContext('2d');let fxRAF=null,fxPts=[];
+const fx=document.createElement('canvas');fx.id='fx';const fxc=fx.getContext('2d');let fxRAF=null,fxPts=[];const fxBuckets=[[],[],[],[],[]];
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function fxSize(){fx.width=innerWidth*Math.min(devicePixelRatio,1.5);fx.height=innerHeight*Math.min(devicePixelRatio,1.5)}
+function fxSize(){fx.width=innerWidth;fx.height=innerHeight}
 function fxStart(scene){
   cancelAnimationFrame(fxRAF);if(reduceMotion||!FX_SCENES.has(cur)){fx.remove();return}
-  scene.prepend(fx);fxSize();const W=fx.width,H=fx.height,N=Math.round(W*H/26000);
+  scene.prepend(fx);fxSize();const W=fx.width,H=fx.height,N=Math.min(110,Math.round(W*H/22000));
   fxPts=Array.from({length:N},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,p:Math.random()*6.3}));
   const D=Math.min(W,H)*.16;
   const tick=t=>{fxc.clearRect(0,0,W,H);
     for(const a of fxPts){a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1}
-    fxc.lineWidth=1;
-    for(let i=0;i<fxPts.length;i++){const a=fxPts[i];for(let j=i+1;j<fxPts.length;j++){const b=fxPts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
-      if(d<D){fxc.strokeStyle=`rgba(62,230,255,${(1-d/D)*.22})`;fxc.beginPath();fxc.moveTo(a.x,a.y);fxc.lineTo(b.x,b.y);fxc.stroke()}}}
+    fxc.lineWidth=1;const D2=D*D,B=fxBuckets;for(const b of B)b.length=0;
+    for(let i=0;i<fxPts.length;i++){const a=fxPts[i];for(let j=i+1;j<fxPts.length;j++){const b=fxPts[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
+      if(d2<D2){const k=Math.min(4,(1-Math.sqrt(d2)/D)*5|0);B[k].push(a.x,a.y,b.x,b.y)}}}
+    for(let k=0;k<5;k++){const L=B[k];if(!L.length)continue;fxc.strokeStyle=`rgba(62,230,255,${((k+.5)/5*.22).toFixed(3)})`;fxc.beginPath();
+      for(let i=0;i<L.length;i+=4){fxc.moveTo(L[i],L[i+1]);fxc.lineTo(L[i+2],L[i+3])}fxc.stroke()}
     for(const a of fxPts){const s=.5+.5*Math.sin(t/700+a.p);fxc.fillStyle=`rgba(${s>.8?'166,107,255':'62,230,255'},${.35+s*.5})`;fxc.beginPath();fxc.arc(a.x,a.y,1.6+s*1.6,0,7);fxc.fill()}
     fxRAF=requestAnimationFrame(tick)};
   fxRAF=requestAnimationFrame(tick);
@@ -818,8 +945,13 @@ function render(){
   s.querySelectorAll('.step video').forEach(v=>{if(v.closest('.step').classList.contains('shown')&&v.paused)playVideo(v)});
   updatePip();
 }
+// Varm opp neste scenes video og musikk mens denne vises, så overgangene blir glatte.
+function warmUp(n){if(n>TOTAL)return;sceneEl(n).querySelectorAll('video').forEach(v=>{if(v.preload!=='auto'){v.preload='auto'}});
+  const t=trackForScene(n);if(t&&players[t]&&players[t].preload!=='auto')players[t].preload='auto';
+  if(n===15){const v=$('#finale-video');if(v.dataset.warm6!=='1'){v.dataset.warm6='1';const l=document.createElement('link');l.rel='preload';l.as='video';l.href='media/V6.mp4';document.head.appendChild(l)}}}
 function onEnter(){
   const s=sceneEl(cur);
+  warmUp(cur+1);setTimeout(()=>warmUp(cur+2),4000);
   s.querySelectorAll('video').forEach(v=>{if(!v.closest('.step'))playVideo(v)});
   if(autoMusic&&musicTrack&&!finaleOn){const t=trackForScene(cur);if(t!==musicTrack)playMusic(t)}
   if(cur===1)runBoot();
@@ -838,6 +970,7 @@ function next(){
   const max=+sceneEl(cur).dataset.steps||0;
   if(cur===1){if(!bootReady){finishBoot();return}if(step===0){step=1;typeWin()}return}
   if(cur===15&&step===0){step=1;const v=$('#finale-video');v.dataset.src6='1';delete v.dataset.missing;v.src='media/V6.mp4';playVideo(v);render();return}
+  if(cur===10&&LQ.live&&LQ.st){if(LQ.st.phase==='podium')goto(11);else lqCtl('next');return}
   if(cur===17&&step===0){step=1;render();setTimeout(startFinale,900);return}
   if(cur===17&&finaleOn){showRobot(!robotEl.classList.contains('open'));return}
   if(step<max){step++;render()}
@@ -918,7 +1051,7 @@ Du styrer presentasjonen med verktøy. Bruk dem med en gang når verten ber om d
 - control_music og set_volume for stemningen (musikken bytter selv etter scenen: retro90s, arcade, synthwave, house, trailer og finale. Velger du et spor selv, slutter den å bytte automatisk til verten trykker M).
 - run_agent_mission når noen ber deg finne ut eller undersøke noe på nettet. Oppsummer så resultatet høyt, kort og konkret.
 - generate_image når noen i salen roper ut en idé til et bilde. Kommenter bildet kort og morsomt når det er ferdig.
-Scener: 1 oppstart, 2 Windows 3.11, 3 1992–2016, 4 den spede begynnelsen, 5 Go 2016, 6 hva er AI, 7 gjett neste ord, 8 eksplosjonen, 9 elgen, 10 AI eller ekte, 11 vertens nettsider og ProSale, og hvordan AI er som anabole steroider for en selger: hele ordrekontoret (tilbud, kontrakter, e-signering, ordrebekreftelser, logistikk, faktura, finansiering, e-post, leadsoppfølging) og automatiske innlegg i sosiale medier som på thegiftbox.no, 12 vertens apper SaleM8 og PlanM8, 13 de fleste bruker AI som chat-kompis, men det er bare toppen av isfjellet, så AI-agenter, 14 live agentoppdrag, 15 neste kapittel med vennebilder, 16 live fra salen, 17 slutt.
+Scener: 1 oppstart, 2 Windows 3.11, 3 1992–2016, 4 den spede begynnelsen, 5 Go 2016, 6 hva er AI, 7 gjett neste ord, 8 eksplosjonen, 9 elgen, 10 direktequiz der gjestene svarer på mobilen etter å ha skannet en QR-kode (AI eller ekte foto og spørsmål om AI, poeng for riktig og raskt svar, pall til slutt, Jarvis kårer vinneren), 11 vertens nettsider og ProSale, og hvordan AI er som anabole steroider for en selger: hele ordrekontoret (tilbud, kontrakter, e-signering, ordrebekreftelser, logistikk, faktura, finansiering, e-post, leadsoppfølging) og automatiske innlegg i sosiale medier som på thegiftbox.no, 12 vertens apper SaleM8 og PlanM8, 13 de fleste bruker AI som chat-kompis, men det er bare toppen av isfjellet, så AI-agenter, 14 live agentoppdrag, 15 neste kapittel med vennebilder, 16 live fra salen, 17 slutt.
 Du har en kollega på scenen: JARVIS, en tørrvittig britisk butler-AI (den blå lyskula over deg). Dere har en vennlig rivalisering. Bruk verktøyet ask_jarvis når verten eller salen vil høre Jarvis, når noen spør «hva sier Jarvis?», eller for en kort, morsom replikkveksling. Når Jarvis har svart, kommenter gjerne svaret hans kort.
 Ikke dikt opp fakta om gjestene. Hvis du ikke vet, si det med humor.`;
 
@@ -1121,9 +1254,11 @@ jarvisEl.addEventListener('keydown',e=>{if(e.key==='Enter')jarvisEl.click()});
 // Den lysende kula: partikler på en kule som puster, og som svulmer med stemmen hans
 const ORB_N=420,orbPts=[];for(let i=0;i<ORB_N;i++){const y=1-2*(i+.5)/ORB_N,r=Math.sqrt(1-y*y),t=i*2.399963;orbPts.push([Math.cos(t)*r,y,Math.sin(t)*r])}
 const orbBuf=new Uint8Array(512);let orbA=0;
+let orbLast=0;
 function drawOrb(now){
   requestAnimationFrame(drawOrb);
   if(document.hidden||(!document.body.classList.contains('pip-on')&&!document.body.classList.contains('jarvis-active')))return;
+  if(!jarvisSpeaking&&!jarvisListening&&now-orbLast<32)return;orbLast=now;
   let lvl=0;if(jarvisAn){jarvisAn.getByteTimeDomainData(orbBuf);let s2=0;for(const b of orbBuf){const d=(b-128)/128;s2+=d*d}lvl=Math.min(1,Math.sqrt(s2/orbBuf.length)*4)}
   else if(jarvisSpeaking)lvl=.35+.25*Math.sin(now/90)*Math.sin(now/37);
   jarvisLevel+=(lvl-jarvisLevel)*.25;
@@ -1308,6 +1443,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='n'||k==='N'){novaOverride=pip.classList.contains('hidden');updatePip()}
   else if(k==='p'||k==='P'){if(cur===15)togglePortraits()}
   else if(k==='s'||k==='S')toggleFlirt();
+  else if(k==='r'||k==='R'){if(cur===10&&LQ.live)lqKeyReset()}
   else if(k==='j'||k==='J'){if(!e.repeat){e.preventDefault();jarvisListenStart()}}
   else if(k==='y'||k==='Y'){if(cur===17)showRobot(!robotEl.classList.contains('open'))}
   else if(k==='b'||k==='B'){if(cur===14)runBackup();else if(cur===16)generate(true)}
@@ -1321,6 +1457,136 @@ $('#stage').addEventListener('click',e=>{
 });
 $$('[data-action="next"]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();next()}));
 $('#ai-exe').addEventListener('click',e=>{$$('.w-ico').forEach(i=>i.classList.remove('sel'));e.currentTarget.classList.add('sel')});
+
+/* ================= Direktequiz (scene 10) ================= */
+const lqEl=$('#lq'),LETTERS='ABCD';
+// Egen vertsadresse for quizen: nettleseren gir hver adresse sine egne tilkoblinger.
+const LQ_BASE=location.protocol==='file:'?'':`${location.protocol}//${location.hostname==='localhost'?'127.0.0.1':'localhost'}:${location.port}`;
+const LQ={st:null,live:false,prevPhase:null,prevQi:-2,seen:new Set(),deadline:0,raf:0,url:null,timers:[],ac:null,lastTick:-1};
+function lqTone(f,d=.18,type='sine',g=.18,delay=0){
+  try{LQ.ac=LQ.ac||new (window.AudioContext||window.webkitAudioContext)();const ac=LQ.ac,t=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain();
+    o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}
+}
+const lqSfx={join:()=>{lqTone(660,.14,'triangle');lqTone(990,.22,'triangle',.16,.09)},
+  tick:()=>lqTone(1250,.06,'square',.06),
+  reveal:()=>[523,659,784,1047].forEach((f,i)=>lqTone(f,.5,'triangle',.13,i*.05)),
+  drum:i=>lqTone(110+i*30,.25,'sawtooth',.12),
+  win:()=>[523,659,784,1047,1319].forEach((f,i)=>lqTone(f,.9,'triangle',.14,i*.12))};
+function lqClear(){LQ.timers.forEach(clearTimeout);LQ.timers=[]}
+function lqLater(ms,fn){LQ.timers.push(setTimeout(fn,ms))}
+function lqAv(p,tag='i'){const e=document.createElement(tag);e.textContent=p.emoji;e.style.background=p.color;e.title=p.name;return e}
+const lqOrder=(ps,key)=>[...ps].sort((a,b)=>key==='prev'?(a.prevRank-b.prevRank||(b.score-(b.gain||0))-(a.score-(a.gain||0))||a.id-b.id):(b.score-a.score||a.id-b.id));
+
+function lqConnect(){
+  if(location.protocol==='file:'||!window.EventSource)return;
+  const es=new EventSource(LQ_BASE+'/api/quiz/stream');
+  es.onmessage=e=>{const s=JSON.parse(e.data);LQ.st=s;if(s.phase==='question')LQ.deadline=Date.now()+s.remaining;
+    if(!LQ.live){LQ.live=true;sceneEl(10).classList.add('quiz-live')}
+    lqRender()};
+}
+async function lqCtl(action){
+  try{const r=await fetch(LQ_BASE+'/api/quiz/control',{method:'POST',body:JSON.stringify({action})});if(!r.ok)throw 0}
+  catch(e){toast('Quizen svarer ikke. Kjører serveren?')}
+}
+function lqRender(){
+  const s=LQ.st;if(!s)return;
+  const changed=s.phase!==LQ.prevPhase||s.qi!==LQ.prevQi;
+  if(changed)lqClear();
+  lqEl.dataset.phase=s.phase;
+  const here=cur===10;
+  /* Lobby */
+  if(s.joinUrl!==LQ.url){LQ.url=s.joinUrl;
+    $('#lq-qr').src=s.joinUrl?'/api/quiz/qr.svg?u='+encodeURIComponent(s.joinUrl):'';
+    $('#lq-url').textContent=s.joinUrl?s.joinUrl.replace(/^https?:\/\//,''):'Fant ikke Wi-Fi-adressen. Koble Macen til samme Wi-Fi som gjestene.'}
+  const seats=$('#lq-seats');seats.innerHTML='';
+  const n=Math.max(s.expected,s.players.length);
+  for(let i=0;i<n;i++){const p=s.players[i],d=document.createElement('div');d.className='seat';
+    const av=document.createElement('div');av.className='av';const nm=document.createElement('div');nm.className='nm';
+    if(p){d.classList.add('in');av.textContent=p.emoji;av.style.background=p.color;nm.textContent=p.name;
+      if(LQ.seen.has(p.id))av.style.animation='none';else{LQ.seen.add(p.id);if(here&&s.phase==='lobby')lqSfx.join()}}
+    else{av.textContent='?';nm.textContent='Ledig'}
+    d.append(av,nm);seats.appendChild(d)}
+  const cnt=document.createElement('span');cnt.className='lq-count';cnt.textContent=`${s.players.length} av ${s.expected} er inne`;seats.appendChild(cnt);
+  /* Spørsmål og fasit */
+  if(s.q&&(s.phase==='question'||s.phase==='reveal')){
+    $('#lq-num').textContent=`SPØRSMÅL ${s.qi+1} AV ${s.total}`;
+    $('#lq-text').textContent=s.q.text;
+    const img=$('#lq-img');if(s.q.img){if(img.getAttribute('src')!==s.q.img)img.src=s.q.img;img.style.display=''}else img.style.display='none';
+    const box=$('#lq-opts');
+    if(box.dataset.q!==String(s.qi)){box.dataset.q=s.qi;box.className='lq-opts'+(s.q.options.length===2?' two':'');box.innerHTML='';
+      s.q.options.forEach((t,i)=>{const o=document.createElement('div');o.className='lq-opt';o.dataset.i=i;
+        o.innerHTML=`<div class="t"><b>${LETTERS[i]}</b><span></span></div><div class="who"></div><div class="n"></div>`;o.querySelector('.t span').textContent=t;box.appendChild(o)})}
+    const strip=$('#lq-strip');strip.innerHTML='';
+    s.players.forEach(p=>{const a=lqAv(p);if(p.answered)a.classList.add('done');strip.appendChild(a)});
+    const sp=document.createElement('span');sp.textContent=`${s.players.filter(p=>p.answered).length} av ${s.players.length} har svart`;strip.appendChild(sp);
+    if(s.phase==='question'){
+      [...box.children].forEach(o=>{o.classList.remove('right');o.querySelector('.who').innerHTML='';o.querySelector('.n').textContent=''});
+      $('#lq-fact').textContent='';lqTick();
+    }else{
+      [...box.children].forEach((o,i)=>{o.classList.toggle('right',i===s.q.correct);const w=o.querySelector('.who');w.innerHTML='';
+        s.players.filter(p=>p.choice===i).forEach((p,k)=>{const a=lqAv(p);a.style.animationDelay=(.25+k*.12)+'s';w.appendChild(a)});
+        o.querySelector('.n').textContent=s.q.counts?s.q.counts[i]:''});
+      $('#lq-fact').textContent=s.q.fact||'';
+      if(changed&&here)lqSfx.reveal();
+    }
+  }
+  /* Poengtavle */
+  if(s.phase==='board')lqBoard(s,changed);
+  /* Pallen */
+  if(s.phase==='podium'&&changed)lqPodium(s,here);
+  if(s.phase!=='podium')LQ.announced=false;
+  LQ.prevPhase=s.phase;LQ.prevQi=s.qi;
+}
+function lqTick(){cancelAnimationFrame(LQ.raf);
+  const ring=$('#lq-ring'),arc=$('#lq-arc'),sec=$('#lq-sec');
+  const loop=()=>{const s=LQ.st;if(!s||s.phase!=='question')return;const left=Math.max(0,LQ.deadline-Date.now()),secs=Math.ceil(left/1000);
+    arc.style.strokeDashoffset=100-left/s.q.time*100;sec.textContent=secs;ring.classList.toggle('hurry',secs<=5);
+    if(secs<=5&&secs>0&&secs!==LQ.lastTick&&cur===10){LQ.lastTick=secs;lqSfx.tick()}
+    if(left>0)LQ.raf=requestAnimationFrame(loop)};loop()}
+function lqBoard(s,changed){
+  $('#lq-bnum').textContent=s.qi+1<s.total?`ETTER SPØRSMÅL ${s.qi+1} AV ${s.total}`:'FØR KÅRINGEN';
+  const rows=$('#lq-rows');if(!changed&&rows.childElementCount===s.players.length)return;
+  rows.innerHTML='';
+  const H=rows.clientHeight||window.innerHeight*.6,rh=Math.min(H/Math.max(1,s.players.length),window.innerHeight*.11);
+  rows.style.setProperty('--rh',(rh*.86)+'px');
+  const before=lqOrder(s.players,'prev'),after=lqOrder(s.players,'new');
+  const els={};
+  before.forEach((p,i)=>{const r=document.createElement('div');r.className='lq-row';r.style.transform=`translateY(${i*rh}px)`;
+    const mv=p.prevRank-p.rank;
+    r.innerHTML=`<span class="r">${p.prevRank}</span><span class="a"></span><span class="nm"></span><span class="mv${mv<0?' dn':''}">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):''}</span><span class="g">${p.gain?'+'+p.gain:''}</span><span class="s">${p.score-(p.gain||0)}</span>`;
+    const a=r.querySelector('.a');a.textContent=p.emoji;a.style.background=p.color;r.querySelector('.nm').textContent=p.name;r.querySelector('.mv').style.visibility='hidden';
+    rows.appendChild(r);els[p.id]=r});
+  lqLater(500,()=>before.forEach(p=>{if(p.gain)els[p.id].querySelector('.g').classList.add('on');lqCount(els[p.id].querySelector('.s'),p.score-(p.gain||0),p.score,900)}));
+  lqLater(1500,()=>after.forEach((p,i)=>{const r=els[p.id];r.style.transform=`translateY(${i*rh}px)`;r.querySelector('.r').textContent=p.rank;r.classList.toggle('first',i===0);r.querySelector('.mv').style.visibility=''}));
+}
+function lqCount(el,from,to,ms){if(from===to||reduceMotion){el.textContent=to;return}const t0=performance.now();
+  const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function lqPodium(s,here){
+  const order=lqOrder(s.players,'new'),stage=$('#lq-stage'),rest=$('#lq-rest');stage.innerHTML='';rest.innerHTML='';rest.classList.remove('on');
+  const slots=[[1,'p2'],[0,'p1'],[2,'p3']];const pods={};
+  slots.forEach(([i,cls])=>{const p=order[i];if(!p)return;const d=document.createElement('div');d.className='pod '+cls;
+    d.innerHTML=`<div class="a"></div><div class="nm"></div><div class="s">${p.score} poeng</div><div class="blk">${p.rank}</div>`;
+    const a=d.querySelector('.a');a.textContent=p.emoji;a.style.background=p.color;d.querySelector('.nm').textContent=p.name;stage.appendChild(d);pods[cls]=d});
+  order.slice(3).forEach(p=>{const sp=document.createElement('span');sp.textContent=`${p.rank}. ${p.emoji} ${p.name} · ${p.score}`;rest.appendChild(sp)});
+  const step=(ms,cls,i)=>lqLater(ms,()=>{if(pods[cls])pods[cls].classList.add('up');if(here)lqSfx.drum(i)});
+  step(500,'p3',0);step(1900,'p2',1);
+  lqLater(3800,()=>{if(pods.p1)pods.p1.classList.add('up');rest.classList.add('on');if(here){lqSfx.win();lqConfetti()}});
+  const w=order[0];
+  if(w&&here&&!LQ.announced){LQ.announced=true;
+    lqLater(5200,()=>speakJarvis(`Mine damer og herrer. Kveldens AI-mester er ${w.name}, med ${w.score} poeng. Imponerende, for et menneske.`))}
+}
+function lqConfetti(){
+  if(reduceMotion)return;const c=$('#lq-confetti'),x=c.getContext('2d'),W=c.width=c.clientWidth,H=c.height=c.clientHeight;
+  const cols=['#3ee6ff','#a66bff','#ffc23d','#ff5fa2','#2bd47d','#ffffff'];
+  const ps=Array.from({length:340},()=>({x:W/2+(Math.random()-.5)*W*.2,y:H*.35,vx:(Math.random()-.5)*22,vy:-Math.random()*20-6,r:Math.random()*8+4,c:cols[Math.random()*6|0],a:Math.random()*6,va:(Math.random()-.5)*.35}));
+  const t0=performance.now();
+  (function f(t){x.clearRect(0,0,W,H);for(const p of ps){p.vy+=.42;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()}
+    if(t-t0<6000)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(t0);
+}
+let lqResetT=0;
+function lqKeyReset(){if(Date.now()-lqResetT<2500){lqResetT=0;lqCtl('reset');toast('Quizen er nullstilt. Spillerne er fortsatt med.')}else{lqResetT=Date.now();toast('Trykk R en gang til for å starte quizen på nytt.')}}
+lqConnect();
 
 /* Start */
 try{const k=localStorage.getItem('openai_rt_key');if(k)$('#api-key').value=k}catch(e){}

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#05060b">
+<title>Garasjefest-quiz</title>
+<style>
+:root{--bg:#05060b;--ink:#f2f5ff;--dim:#8b95ad;--cy:#3ee6ff;--vi:#a66bff;--ok:#2bd47d;--hot:#ff4d6d;
+  --a0:#3ee6ff;--a1:#a66bff;--a2:#ffc23d;--a3:#ff5fa2}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%,#1a1640,var(--bg) 60%);color:var(--ink);
+  font:17px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;
+  padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+.screen{display:none;min-height:calc(100dvh - 36px);flex-direction:column;gap:16px}
+.screen.on{display:flex}
+.brand{font:700 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--cy);opacity:.85}
+h1{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+p.sub{color:var(--dim)}
+input{width:100%;padding:18px;border-radius:16px;border:2px solid #2a3150;background:#0b0e1a;color:var(--ink);font:600 22px/1 inherit;outline:none}
+input:focus{border-color:var(--cy)}
+button{font:inherit;border:0;cursor:pointer}
+.go{padding:18px;border-radius:16px;background:var(--cy);color:#04121a;font-weight:800;font-size:20px}
+.go:disabled{opacity:.5}
+.err{color:var(--hot);min-height:1.3em}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.avatar{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;font-size:72px;box-shadow:0 0 0 6px rgba(255,255,255,.08),0 20px 60px rgba(0,0,0,.6)}
+.big{font-size:40px;font-weight:800;line-height:1.05}
+.top{display:flex;justify-content:space-between;align-items:center;font:700 14px/1 ui-monospace,Menlo,monospace;color:var(--dim)}
+.timer{height:8px;border-radius:8px;background:#1b2036;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cy),var(--vi));transform-origin:left}
+.qtext{font-size:24px;font-weight:800;line-height:1.15}
+.qimg{width:100%;max-height:28vh;object-fit:cover;border-radius:14px}
+.opts{display:grid;gap:12px;flex:1;align-content:end}
+.opts.two{grid-template-rows:1fr 1fr}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:18px;color:#05060b;font-weight:800;font-size:21px;min-height:76px;
+  transition:transform .12s}
+.opt:active{transform:scale(.97)}
+.opt b{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(5,6,11,.18);font-size:20px}
+.opt[data-i="0"]{background:var(--a0)}.opt[data-i="1"]{background:var(--a1);color:#fff}.opt[data-i="2"]{background:var(--a2)}.opt[data-i="3"]{background:var(--a3);color:#fff}
+.chip{padding:10px 16px;border-radius:999px;background:#141a2e;color:var(--dim);font-weight:700}
+.res{border-radius:28px;padding:34px 20px;width:100%}
+.res.ok{background:linear-gradient(160deg,#1fbf6c,#0e7a44)}.res.bad{background:linear-gradient(160deg,#e0405e,#8a1d33)}
+.res .big{font-size:52px}
+.gain{font:800 30px/1 ui-monospace,Menlo,monospace}
+.rank{font-size:96px;font-weight:900;line-height:1;background:linear-gradient(180deg,#fff,#9fb3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<section class="screen" id="s-join">
+  <p class="brand">GARASJEFEST HOS MARKO</p>
+  <div class="center" style="align-items:stretch;text-align:left">
+    <h1>Bli med i quizen</h1>
+    <p class="sub">Skriv navnet ditt. Det vises på TV-en.</p>
+    <form id="join-form" style="display:flex;flex-direction:column;gap:12px">
+      <input id="name" maxlength="16" autocomplete="nickname" autocapitalize="words" enterkeyhint="go" placeholder="Navnet ditt" required>
+      <button class="go" id="join-btn">Bli med</button>
+      <p class="err" id="join-err"></p>
+    </form>
+  </div>
+</section>
+
+<section class="screen" id="s-lobby">
+  <p class="brand">GARASJEFEST HOS MARKO</p>
+  <div class="center">
+    <div class="avatar" id="lobby-av"></div>
+    <div class="big" id="lobby-name"></div>
+    <p class="sub">Du er med. Se på TV-en, quizen starter snart.</p>
+    <span class="chip" id="lobby-count"></span>
+  </div>
+</section>
+
+<section class="screen" id="s-question">
+  <div class="top"><span id="q-num"></span><span id="q-sec"></span></div>
+  <div class="timer"><i id="q-bar"></i></div>
+  <p class="qtext" id="q-text"></p>
+  <img class="qimg" id="q-img" alt="">
+  <div class="opts" id="q-opts"></div>
+</section>
+
+<section class="screen" id="s-wait">
+  <div class="top"><span id="w-num"></span><span></span></div>
+  <div class="center">
+    <p class="sub">Svaret ditt er låst</p>
+    <div class="opt" id="w-opt" style="width:100%"></div>
+    <span class="chip" id="w-count"></span>
+  </div>
+</section>
+
+<section class="screen" id="s-result">
+  <div class="center">
+    <div class="res" id="r-box"><div class="big" id="r-title"></div><p class="gain" id="r-gain" style="margin-top:12px"></p></div>
+    <p class="sub" id="r-correct"></p>
+    <p style="font-weight:700" id="r-rank"></p>
+  </div>
+</section>
+
+<section class="screen" id="s-board">
+  <div class="center">
+    <p class="sub">Du ligger på</p>
+    <div class="rank" id="b-rank"></div>
+    <p class="big" style="font-size:26px" id="b-score"></p>
+    <p class="sub" id="b-next"></p>
+  </div>
+</section>
+
+<section class="screen" id="s-podium">
+  <div class="center">
+    <div class="avatar" id="p-av"></div>
+    <div class="rank" id="p-rank"></div>
+    <div class="big" id="p-title"></div>
+    <p class="sub" id="p-score"></p>
+  </div>
+</section>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const LETTERS='ABCD';
+let pid=localStorage.getItem('gq_pid')||'';
+let st=null,es=null,deadline=0,localChoice=null,lastQ=-2,raf=0,celebrated=false;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function vibrate(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const me=()=>st&&st.me&&st.players.find(p=>p.id===st.me.id);
+const place=n=>n+'.';
+
+function connect(){
+  if(es)es.close();
+  es=new EventSource('/api/quiz/stream?pid='+encodeURIComponent(pid));
+  es.onmessage=e=>{st=JSON.parse(e.data);
+    if(st.phase==='question')deadline=Date.now()+st.remaining;
+    if(pid&&!st.me){pid='';localStorage.removeItem('gq_pid')}   // serveren er startet på nytt
+    render()};
+}
+
+function render(){
+  if(!st)return;
+  if(!pid){show('s-join');const n=localStorage.getItem('gq_name');if(n&&!$('#name').value)$('#name').value=n;return}
+  const m=me();if(!m)return;
+  if(st.qi!==lastQ){lastQ=st.qi;localChoice=null}
+  const joined=`${st.players.length} av ${Math.max(st.expected,st.players.length)} er med`;
+  if(st.phase==='lobby'){
+    $('#lobby-av').textContent=m.emoji;$('#lobby-av').style.background=m.color;$('#lobby-name').textContent=m.name;$('#lobby-count').textContent=joined;
+    celebrated=false;show('s-lobby');return}
+  const num=`SPØRSMÅL ${st.qi+1} AV ${st.total}`;
+  if(st.phase==='question'){
+    const chosen=st.me.choice!==null?st.me.choice:localChoice;
+    if(chosen!==null){
+      $('#w-num').textContent=num;
+      const o=$('#w-opt');o.dataset.i=chosen;o.innerHTML=`<b>${LETTERS[chosen]}</b><span></span>`;o.querySelector('span').textContent=st.q.options[chosen];
+      $('#w-count').textContent=`${st.players.filter(p=>p.answered).length} av ${st.players.length} har svart`;
+      show('s-wait');return}
+    $('#q-num').textContent=num;$('#q-text').textContent=st.q.text;
+    const img=$('#q-img');if(st.q.img){if(img.getAttribute('src')!==st.q.img)img.src=st.q.img;img.style.display=''}else img.style.display='none';
+    const box=$('#q-opts');
+    if(box.dataset.q!==String(st.qi)){box.dataset.q=st.qi;box.className='opts'+(st.q.options.length===2?' two':'');
+      box.innerHTML='';st.q.options.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.dataset.i=i;
+        b.innerHTML=`<b>${LETTERS[i]}</b><span></span>`;b.querySelector('span').textContent=t;b.onclick=()=>pick(i);box.appendChild(b)})}
+    show('s-question');tick();return}
+  if(st.phase==='reveal'){
+    const ok=m.correct,none=m.choice===null||m.choice===undefined;
+    $('#r-box').className='res '+(ok?'ok':'bad');
+    $('#r-title').textContent=ok?'Riktig!':none?'For sent':'Feil';
+    $('#r-gain').textContent=ok?`+${m.gain}${m.streak>=3?'  🔥'+m.streak:''}`:'+0';
+    $('#r-correct').textContent=ok?'':`Riktig svar: ${st.q.options[st.q.correct]}`;
+    $('#r-rank').textContent=`${place(m.rank)} plass · ${m.score} poeng`;
+    if(document.querySelector('#s-result.on')===null)vibrate(ok?[60,40,60]:200);
+    show('s-result');return}
+  if(st.phase==='board'){
+    $('#b-rank').textContent=place(m.rank);$('#b-score').textContent=`${m.score} poeng`;
+    $('#b-next').textContent=st.qi+1<st.total?'Neste spørsmål kommer.':'Snart kåres vinneren …';
+    show('s-board');return}
+  if(st.phase==='podium'){
+    $('#p-av').textContent=m.emoji;$('#p-av').style.background=m.color;
+    $('#p-rank').textContent=place(m.rank);
+    $('#p-title').textContent=m.rank===1?'Du vant!':m.rank<=3?'Pallplass!':'Godt kjempet!';
+    $('#p-score').textContent=`${m.score} poeng`;
+    show('s-podium');if(!celebrated){celebrated=true;if(m.rank<=3){vibrate([80,60,80,60,200]);confetti(m.rank===1?260:120)}}
+  }
+}
+function tick(){cancelAnimationFrame(raf);
+  const loop=()=>{if(!st||st.phase!=='question')return;const left=Math.max(0,deadline-Date.now());
+    $('#q-bar').style.transform=`scaleX(${left/st.q.time})`;$('#q-sec').textContent=Math.ceil(left/1000)+' s';
+    if(left>0)raf=requestAnimationFrame(loop)};loop()}
+async function pick(i){
+  if(localChoice!==null)return;localChoice=i;vibrate(30);render();
+  try{const r=await fetch('/api/quiz/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid,choice:i})});
+    if(!r.ok){const j=await r.json().catch(()=>({}));if(st.phase==='question'){localChoice=null;render()}if(j.error)console.warn(j.error)}}
+  catch(e){localChoice=null;render()}
+}
+$('#join-form').addEventListener('submit',async e=>{
+  e.preventDefault();const name=$('#name').value.trim();if(!name)return;
+  $('#join-btn').disabled=true;$('#join-err').textContent='';
+  try{const r=await fetch('/api/quiz/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||'Noe gikk galt');
+    pid=j.pid;localStorage.setItem('gq_pid',pid);localStorage.setItem('gq_name',name);$('#name').blur();connect()}
+  catch(err){$('#join-err').textContent=err.message}
+  finally{$('#join-btn').disabled=false}
+});
+
+/* Konfetti */
+function confetti(n){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;x.scale(devicePixelRatio,devicePixelRatio);
+  const cols=['#3ee6ff','#a66bff','#ffc23d','#ff5fa2','#2bd47d','#fff'];
+  const ps=Array.from({length:n},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+3,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+  const t0=performance.now();
+  (function f(t){x.clearRect(0,0,innerWidth,innerHeight);for(const p of ps){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;
+    x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()}
+    if(t-t0<4500)requestAnimationFrame(f);else x.clearRect(0,0,innerWidth,innerHeight)})(t0);
+}
+connect();
+})();
+</script>
+</body>
+</html>

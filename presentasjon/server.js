@@ -6,6 +6,8 @@
 //   POST /api/jarvis   → Jarvis, assistent nr. 2: kort svar fra OpenAI med butler-personlighet
 //   POST /api/tts      → Jarvis' stemme: ElevenLabs med nøkkel, ellers VoiceStudio lokalt (mp3)
 //   GET  /api/voices   → er VoiceStudio i gang, og hvilke stemmer finnes der
+//   /quiz og /api/quiz/* → direktequiz med QR-kode, se quiz.js og quiz.json
+// Mobiler på samme Wi-Fi når bare quizen. Alt annet svarer bare til denne maskinen.
 // Start:  node server.js      (Node 18+, ingen avhengigheter)
 // Åpne:   http://localhost:8080
 const http = require('http');
@@ -13,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = +process.env.PORT || 8080;
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = process.env.HOST || '0.0.0.0'; // 0.0.0.0 så mobilene i rommet når quizen
 const ROOT = __dirname;
 const RT_MODEL = process.env.REALTIME_MODEL || 'gpt-realtime';
 const MISSION_MODEL = process.env.MISSION_MODEL || 'gpt-4.1';
@@ -25,6 +27,8 @@ const ELEVEN_MODEL = process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2'
 const VOICESTUDIO_URL = (process.env.VOICESTUDIO_URL || 'http://127.0.0.1:3900').replace(/\/+$/, '');
 const VOICESTUDIO_KEY = process.env.OMNIVOICE_API_KEY || '';
 const OPENAI = 'https://api.openai.com/v1';
+const quiz = require('./quiz.js');
+const isLocal = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml',
@@ -259,6 +263,14 @@ function serveStatic(req, res) {
 
 http.createServer(async (req, res) => {
   try {
+    const local = isLocal(req);
+    if (await quiz.handle(req, res, { local, port: PORT })) return;
+    if (!local) {
+      // Gjester på nettverket får bare bildene quizen bruker.
+      const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      if ((req.method === 'GET' || req.method === 'HEAD') && quiz.allowedMedia(p)) return serveStatic(req, res);
+      res.writeHead(302, { Location: '/quiz' }); return res.end();
+    }
     if (req.method === 'POST' && req.url === '/session') return await handleSession(req, res);
     if (req.method === 'POST' && req.url === '/api/mission') return await handleMission(req, res);
     if (req.method === 'POST' && req.url === '/api/image') return await handleImage(req, res);
@@ -272,5 +284,7 @@ http.createServer(async (req, res) => {
     send(res, 500, { error: String(e.message || e) });
   }
 }).listen(PORT, HOST, () => {
-  console.log(`Fra C:\\> til AI kjører på http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  console.log(`Fra C:\\> til AI kjører på http://localhost:${PORT}`);
+  const u = quiz.joinUrl(PORT);
+  console.log(u ? `Quizen for mobilene: ${u}` : 'Fant ikke Wi-Fi-adressen. Quizen trenger at Macen er på samme nett som mobilene.');
 });
