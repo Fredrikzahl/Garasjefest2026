@@ -17,10 +17,10 @@ Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører lokal b
 | Fil | Innhold | Status |
 |---|---|---|
 | nova_avatar.jpg | Nova sitt ansikt | ✅ |
-| nova_loop.mp4 | Nova som beveger seg rolig (8–10 s loop) | ⏳ lages fra nova_avatar.jpg |
+| nova_loop.mp4 | Nova som beveger seg rolig (8 s loop) | ✅ |
 | nova_outro.mp4 | Nova sier avslutningsreplikken | ⏳ (ellers leser hun den opp) |
 | F1–F5.jpg | Vennene (F1 = verten) | ✅ foto · ⏳ epokeversjoner |
-| B1, B3, B4, B5, B6.jpg | OpenArt-bildene | ⏳ last ned fra OpenArt |
+| B1–B6.jpg | OpenArt-bildene | ✅ |
 | V1, V2, V3, V5, V6.mp4 | Korte AI-videoer, maks 10 s | ⏳ |
 | V7_backup.mp4 | Backup for «Live fra salen» | ⏳ |
 | Q1–Q3.jpg | AI eller ekte (Q2 = ekte foto) | ⏳ |
