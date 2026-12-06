@@ -132,7 +132,7 @@ h2{font-size:clamp(36px,4.6vw,88px)}
 #idea-input{width:100%;padding:20px 24px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);font-size:clamp(24px,2.4vw,46px);font-weight:500}
 #idea-input:focus{outline:3px solid var(--cy)}
 .gen-box{position:relative;margin-top:3vh;aspect-ratio:16/7;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#10243a,#05060b 70%);border:1px solid rgba(62,230,255,.22);display:grid;place-items:center}
-.gen-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}
+.gen-box video{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}
 .gen-box video.shown{opacity:1}
 #gen-status{position:relative;z-index:2;text-align:center;font-size:clamp(22px,2vw,38px);font-weight:600;padding:0 4vw}
 .gen-prog{position:absolute;left:0;bottom:0;height:5px;width:0;background:linear-gradient(90deg,var(--vi),var(--cy));transition:width .25s linear;z-index:2}
@@ -189,7 +189,30 @@ body.pip-on .scene .wrap{width:min(1560px,calc(100% - 5vw));margin-left:5vw}
 .keys{margin-top:18px;font:13px/1.7 JetBrains Mono,monospace;color:#7d869b}
 .keys kbd{padding:1px 6px;border-radius:5px;border:1px solid #39415a;color:#cfd5e4}
 
-@media (prefers-reduced-motion:reduce){.active .zoom{animation:none}*{transition-duration:.01s!important}}
+/* ---------- Oppgraderinger ---------- */
+/* Nevralt nettverk bak tekstscenene */
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.55}
+/* CRT slås av: 3.11 → 2016 */
+body.portraits-open #nova-pip{opacity:0;pointer-events:none}
+#crt-off{position:fixed;inset:0;z-index:90;pointer-events:none;display:none;background:#000}
+#crt-off i{position:absolute;left:0;right:0;top:50%;height:100%;translate:0 -50%;background:#e9f6ff;box-shadow:0 0 60px #bfefff}
+#crt-off.run{display:block}
+#crt-off.run i{animation:crt .62s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes crt{0%{height:100%;opacity:.0}12%{opacity:.85}55%{height:4px;left:0;right:0;opacity:1}85%{height:3px;left:49.6%;right:49.6%}100%{height:0;left:50%;right:50%;opacity:0}}
+/* Portretter: foto i dag → epoke */
+.portrait div img.era{opacity:0;clip-path:inset(100% 0 0 0);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1),opacity .2s}
+#portrait-overlay.era .portrait div img.era{opacity:1;clip-path:inset(0 0 0 0)}
+#portrait-overlay.era .portrait:nth-child(2) img.era{transition-delay:.25s}#portrait-overlay.era .portrait:nth-child(3) img.era{transition-delay:.5s}#portrait-overlay.era .portrait:nth-child(4) img.era{transition-delay:.75s}#portrait-overlay.era .portrait:nth-child(5) img.era{transition-delay:1s}
+.portrait div::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent 60%,rgba(3,5,10,.7))}
+.portrait p .then{display:block;color:#fff;font-weight:400;opacity:.0;transition:opacity .6s 1.2s}
+#portrait-overlay.era .portrait p .then{opacity:1}
+/* Live bilde: diffusjons-avsløring */
+#gen-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.gen-box.has-image #gen-status{display:none}
+#gen-caption{position:absolute;left:24px;bottom:20px;z-index:3;font:600 clamp(18px,1.5vw,28px)/1.2 Sora;text-shadow:0 2px 18px #000;opacity:0;transition:opacity .8s}
+.gen-box.has-image #gen-caption{opacity:1}
+
+@media (prefers-reduced-motion:reduce){.active .zoom{animation:none}*{transition-duration:.01s!important}#crt-off{display:none!important}}
 @media (max-width:760px){.c3,.c4,.c5,.tri,.quiz,.grid2,.portraits,.split,.mission,.idea-row{grid-template-columns:minmax(0,1fr)}#go-canvas{width:70vw}}
 </style>
 </head>
@@ -303,7 +326,7 @@ body.pip-on .scene .wrap{width:min(1560px,calc(100% - 5vw));margin-left:5vw}
 <section class="scene" data-scene="9" data-steps="3">
   <div class="wrap">
     <p class="kicker">SAMME BESKJED TIL MASKINEN</p>
-    <h2>«En elg på ski over Bergen i solnedgang»</h2>
+    <h2>«En elg på ski over Tromsø i solnedgang»</h2>
     <div class="tri">
       <figure class="step" data-step="1"><img class="f2015" src="media/B4.jpg" alt=""><figcaption>2015</figcaption></figure>
       <figure class="step" data-step="2"><img class="f2022" src="media/B4.jpg" alt=""><figcaption>2022</figcaption></figure>
@@ -390,11 +413,11 @@ body.pip-on .scene .wrap{width:min(1560px,calc(100% - 5vw));margin-left:5vw}
   </div>
   <div id="portrait-overlay" aria-hidden="true">
     <div class="portraits">
-      <figure class="portrait"><div><img src="media/F1.jpg" alt=""></div><p>1996 · LAN</p></figure>
-      <figure class="portrait"><div><img src="media/F2.jpg" alt=""></div><p>2003 · MSN</p></figure>
-      <figure class="portrait"><div><img src="media/F3.jpg" alt=""></div><p>2009 · FACEBOOK</p></figure>
-      <figure class="portrait"><div><img src="media/F4.jpg" alt=""></div><p>2016 · SMARTTELEFON</p></figure>
-      <figure class="portrait"><div><img src="media/F5.jpg" alt=""></div><p>2026 · AI</p></figure>
+      <figure class="portrait"><div><img src="media/F1.jpg" alt=""><img class="era" src="media/F1_era.jpg" alt=""></div><p>1996<span class="then">LAN-party</span></p></figure>
+      <figure class="portrait"><div><img src="media/F2.jpg" alt=""><img class="era" src="media/F2_era.jpg" alt=""></div><p>2003<span class="then">MSN-kvelder</span></p></figure>
+      <figure class="portrait"><div><img src="media/F3.jpg" alt=""><img class="era" src="media/F3_era.jpg" alt=""></div><p>2009<span class="then">Facebook-fester</span></p></figure>
+      <figure class="portrait"><div><img src="media/F4.jpg" alt=""><img class="era" src="media/F4_era.jpg" alt=""></div><p>2016<span class="then">Smarttelefon</span></p></figure>
+      <figure class="portrait"><div><img src="media/F5.jpg" alt=""><img class="era" src="media/F5_era.jpg" alt=""></div><p>2026<span class="then">AI</span></p></figure>
     </div>
   </div>
 </section>
@@ -409,8 +432,10 @@ body.pip-on .scene .wrap{width:min(1560px,calc(100% - 5vw));margin-left:5vw}
       <button class="btn" type="button" id="gen-btn">Generer</button>
     </div>
     <div class="gen-box">
+      <canvas id="gen-canvas" width="1536" height="1024" aria-hidden="true"></canvas>
       <video id="gen-video" src="media/V7_backup.mp4" muted playsinline loop preload="auto"></video>
-      <div id="gen-status" class="lead">Idéen deres blir til bilde og video her.</div>
+      <div id="gen-status" class="lead">Rop ut en idé – AI tegner den her, live.</div>
+      <div id="gen-caption"></div>
       <div class="gen-prog" id="gen-prog"></div>
     </div>
   </div>
@@ -447,11 +472,12 @@ Medprogramleder: Nova.
 <div id="hud">1 / 17</div>
 <div id="progress-bar"></div>
 <div id="toast"></div>
+<div id="crt-off" aria-hidden="true"><i></i></div>
 
 <div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="set-title">
   <div class="modal">
     <h3 id="set-title">Koble til Nova</h3>
-    <p>Nøkkelen lagres bare i denne nettleseren (localStorage) og sendes kun til din egen server (<code>/session</code> og <code>/api/mission</code>).</p>
+    <p>Nøkkelen lagres bare i denne nettleseren (localStorage) og sendes kun til din egen server (<code>/session</code>, <code>/api/mission</code> og <code>/api/image</code>).</p>
     <label for="api-key">OpenAI API-nøkkel</label>
     <input id="api-key" type="password" autocomplete="off" placeholder="sk-…">
     <div class="row">
@@ -460,7 +486,7 @@ Medprogramleder: Nova.
       <button class="btn ghost" type="button" id="close-settings">Lukk</button>
     </div>
     <div id="rt-status">Ikke tilkoblet.</div>
-    <div class="keys"><kbd>→</kbd>/<kbd>Mellomrom</kbd> neste · <kbd>←</kbd> forrige · <kbd>F</kbd> fullskjerm · hold <kbd>V</kbd> snakk · <kbd>M</kbd> musikk · <kbd>N</kbd> Nova · <kbd>P</kbd> vennebilder · <kbd>B</kbd> backup</div>
+    <div class="keys"><kbd>→</kbd>/<kbd>Mellomrom</kbd> neste · <kbd>←</kbd> forrige · <kbd>F</kbd> fullskjerm · hold <kbd>V</kbd> snakk · <kbd>M</kbd> musikk · <kbd>N</kbd> Nova · <kbd>P</kbd> vennebilder (to trykk: epoker) · <kbd>B</kbd> backup</div>
   </div>
 </div>
 
@@ -538,7 +564,35 @@ const WORDS=[['synge',41],['diskutere',27],['mimre',18],['sove',9],['danse',5]];
 $('#bars').innerHTML=WORDS.map(([w,p])=>`<div class="bar"><span>${w}</span><span class="t"><i data-w="${p}"></i></span><span class="p">${p} %</span></div>`).join('');
 function setBars(on){$$('#bars i').forEach((i,k)=>{i.style.transitionDelay=on?(k*.12)+'s':'0s';i.style.width=on?(i.dataset.w*2.3)+'%':'0'})}
 // 15 · Portretter
-const overlay=$('#portrait-overlay');function togglePortraits(force){const o=force??!overlay.classList.contains('open');overlay.classList.toggle('open',o);overlay.setAttribute('aria-hidden',!o)}
+const overlay=$('#portrait-overlay');
+function togglePortraits(force){
+  // P: åpne (foto i dag) → P: epokene ruller inn → P: lukk
+  let o;if(force!==undefined)o=force;else if(!overlay.classList.contains('open'))o=true;
+  else if(!overlay.classList.contains('era')){overlay.classList.add('era');return}else o=false;
+  overlay.classList.toggle('open',o);if(!o)overlay.classList.remove('era');overlay.setAttribute('aria-hidden',!o);document.body.classList.toggle('portraits-open',o)}
+
+// Nevralt nettverk: ett lerret som flyttes inn i aktive tekstscener
+const FX_SCENES=new Set([4,7,8,10,11,12,14,16]);
+const fx=document.createElement('canvas');fx.id='fx';const fxc=fx.getContext('2d');let fxRAF=null,fxPts=[];
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fxSize(){fx.width=innerWidth*Math.min(devicePixelRatio,1.5);fx.height=innerHeight*Math.min(devicePixelRatio,1.5)}
+function fxStart(scene){
+  cancelAnimationFrame(fxRAF);if(reduceMotion||!FX_SCENES.has(cur)){fx.remove();return}
+  scene.prepend(fx);fxSize();const W=fx.width,H=fx.height,N=Math.round(W*H/26000);
+  fxPts=Array.from({length:N},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,p:Math.random()*6.3}));
+  const D=Math.min(W,H)*.16;
+  const tick=t=>{fxc.clearRect(0,0,W,H);
+    for(const a of fxPts){a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1}
+    fxc.lineWidth=1;
+    for(let i=0;i<fxPts.length;i++){const a=fxPts[i];for(let j=i+1;j<fxPts.length;j++){const b=fxPts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+      if(d<D){fxc.strokeStyle=`rgba(62,230,255,${(1-d/D)*.22})`;fxc.beginPath();fxc.moveTo(a.x,a.y);fxc.lineTo(b.x,b.y);fxc.stroke()}}}
+    for(const a of fxPts){const s=.5+.5*Math.sin(t/700+a.p);fxc.fillStyle=`rgba(${s>.8?'166,107,255':'62,230,255'},${.35+s*.5})`;fxc.beginPath();fxc.arc(a.x,a.y,1.6+s*1.6,0,7);fxc.fill()}
+    fxRAF=requestAnimationFrame(tick)};
+  fxRAF=requestAnimationFrame(tick);
+}
+addEventListener('resize',()=>{if(fx.isConnected)fxStart(sceneEl(cur))});
+function crtOff(){if(reduceMotion)return Promise.resolve();const el=$('#crt-off');el.classList.remove('run');void el.offsetWidth;el.classList.add('run');
+  return new Promise(r=>setTimeout(()=>{r();setTimeout(()=>el.classList.remove('run'),260)},560))}
 
 /* ================= Navigasjon ================= */
 function render(){
@@ -559,6 +613,7 @@ function onEnter(){
   if(cur===3)runYear();
   if(cur===15){const v=$('#finale-video');if(v.dataset.src6){v.src='media/V5.mp4';delete v.dataset.src6;delete v.dataset.missing;playVideo(v)}togglePortraits(false)}
   if(cur!==17)leaveFinale();
+  fxStart(s);
 }
 function goto(n){
   n=Math.max(1,Math.min(TOTAL,+n||1));
@@ -570,7 +625,9 @@ function next(){
   if(cur===1){if(!bootReady){return}if(step===0){step=1;typeWin()}return}
   if(cur===15&&step===0){step=1;const v=$('#finale-video');v.dataset.src6='1';delete v.dataset.missing;v.src='media/V6.mp4';playVideo(v);render();return}
   if(cur===17&&step===0){step=1;render();setTimeout(startFinale,900);return}
-  if(step<max){step++;render()}else if(cur<TOTAL)goto(cur+1);
+  if(step<max){step++;render()}
+  else if(cur===2){crtOff().then(()=>goto(3))}
+  else if(cur<TOTAL)goto(cur+1);
 }
 function prev(){goto(cur-1)}
 
@@ -615,6 +672,7 @@ Du styrer presentasjonen med verktøy. Bruk dem med en gang når verten ber om d
 - next_slide / prev_slide / goto_scene for å bla.
 - control_music og set_volume for stemningen (retro90s til DOS og 90-tall, synthwave til AI-delen, finale til slutten).
 - run_agent_mission når noen ber deg finne ut eller undersøke noe på nettet. Oppsummer så resultatet høyt, kort og konkret.
+- generate_image når noen i salen roper ut en idé til et bilde. Kommenter bildet kort og morsomt når det er ferdig.
 Scener: 1 oppstart, 2 Windows 3.11, 3 1992–2016, 4 den spede begynnelsen, 5 Go 2016, 6 hva er AI, 7 gjett neste ord, 8 eksplosjonen, 9 elgen, 10 AI eller ekte, 11 vertens nettsider, 12 vertens apper SaleM8 og PlanM8, 13 AI-agenter, 14 live agentoppdrag, 15 neste kapittel med vennebilder, 16 live fra salen, 17 slutt.
 Ikke dikt opp fakta om gjestene. Hvis du ikke vet, si det med humor.`;
 
@@ -624,6 +682,7 @@ const TOOLS=[
  {type:'function',name:'goto_scene',description:'Hopp direkte til en scene (1–17).',parameters:{type:'object',properties:{scene_number:{type:'integer',minimum:1,maximum:17}},required:['scene_number']}},
  {type:'function',name:'control_music',description:'Start eller stopp bakgrunnsmusikken.',parameters:{type:'object',properties:{action:{type:'string',enum:['play','stop']},track:{type:'string',enum:['retro90s','synthwave','finale']}},required:['action']}},
  {type:'function',name:'set_volume',description:'Sett musikkvolumet i prosent (0–100).',parameters:{type:'object',properties:{percent:{type:'integer',minimum:0,maximum:100}},required:['percent']}},
+ {type:'function',name:'generate_image',description:'Bytt til scene 16 og lag et ekte AI-bilde live av en idé fra salen. Ta ideen ordrett.',parameters:{type:'object',properties:{idea:{type:'string',description:'Idéen, på norsk.'}},required:['idea']}},
  {type:'function',name:'run_agent_mission',description:'Bytt til scene 14 og kjør et live agentoppdrag med ekte nettsøk. Returnerer resultatet, som du så oppsummerer høyt.',parameters:{type:'object',properties:{prompt:{type:'string',description:'Oppdraget, på norsk.'}},required:['prompt']}}
 ];
 
@@ -723,6 +782,7 @@ async function handleTool(name,argStr,call_id){
         if(rt.responseActive)rt.needFollowup=false;
         const res=await runMission(a.prompt||$('#mission-input').value,{fromNova:true});
         out=res;break}
+      case 'generate_image':{$('#idea-input').value=a.idea||'';out=await generate(false);break}
       default:out={ok:false,error:'ukjent verktøy'};
     }
   }catch(e){out={ok:false,error:String(e.message||e)}}
@@ -772,16 +832,49 @@ $('#run-mission').addEventListener('click',()=>runMission($('#mission-input').va
 $('#backup-mission').addEventListener('click',runBackup);
 
 /* ================= Live fra salen (scene 16) ================= */
-let genBusy=false;
+let genBusy=false,noiseRAF=null;
+const gcan=$('#gen-canvas'),gctx=gcan.getContext('2d'),gbox=$('.gen-box');
+// Mens modellen jobber: levende støy – slik et diffusjonsbilde starter
+function noiseStart(){cancelAnimationFrame(noiseRAF);const w=192,h=128,small=document.createElement('canvas');small.width=w;small.height=h;const sc=small.getContext('2d'),img=sc.createImageData(w,h);
+  const loop=t=>{for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255;img.data[i]=v*.55;img.data[i+1]=v*.85;img.data[i+2]=v;img.data[i+3]=255}
+    sc.putImageData(img,0,0);gctx.imageSmoothingEnabled=true;gctx.globalAlpha=.9;gctx.drawImage(small,0,0,gcan.width,gcan.height);gctx.globalAlpha=1;noiseRAF=requestAnimationFrame(loop)};noiseRAF=requestAnimationFrame(loop)}
+function noiseStop(){cancelAnimationFrame(noiseRAF)}
+// Avsløring: fra grov støy til skarpt bilde, steg for steg (som denoising)
+function revealImage(src,ms=4200){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{noiseStop();const W=gcan.width,H=gcan.height,t0=performance.now();
+  const tmp=document.createElement('canvas'),tc=tmp.getContext('2d');
+  const fit=()=>{const r=Math.max(W/im.width,H/im.height),w=im.width*r,h=im.height*r;return[(W-w)/2,(H-h)/2,w,h]};const [x,y,w,h]=fit();
+  const loop=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);const px=Math.max(1,Math.round(96*(1-e)));
+    tmp.width=Math.ceil(W/px);tmp.height=Math.ceil(H/px);tc.drawImage(im,x/px,y/px,w/px,h/px);
+    gctx.imageSmoothingEnabled=px<3;gctx.clearRect(0,0,W,H);gctx.drawImage(tmp,0,0,tmp.width*px,tmp.height*px);
+    const n=(1-e)*.75;if(n>.02){gctx.globalAlpha=n;gctx.fillStyle='#000';for(let i=0;i<900*n;i++){gctx.fillStyle=Math.random()<.5?'#3ee6ff':'#05060b';gctx.fillRect(Math.random()*W,Math.random()*H,px+2,px+2)}gctx.globalAlpha=1}
+    if(k<1)requestAnimationFrame(loop);else{gctx.imageSmoothingEnabled=true;gctx.drawImage(im,x,y,w,h);res()}};requestAnimationFrame(loop)};
+  im.onerror=()=>rej(new Error('Kunne ikke vise bildet'));im.src=src})}
 async function generate(useBackup=false){
-  if(genBusy)return;const idea=$('#idea-input').value.trim();
-  if(!idea&&!useBackup){toast('Skriv inn idéen først');$('#idea-input').focus();return}
-  genBusy=true;const st=$('#gen-status'),pr=$('#gen-prog'),v=$('#gen-video');v.classList.remove('shown');
-  const steps=['Tolker idéen …','Skisserer bildet …','Legger på lys og detaljer …','Animerer …'];
+  if(genBusy)return{ok:false,error:'Lager allerede et bilde'};
+  const idea=$('#idea-input').value.trim();
+  if(!idea&&!useBackup){toast('Skriv inn idéen først');$('#idea-input').focus();return{ok:false,error:'Ingen idé'}}
+  if(cur!==16)goto(16);
+  genBusy=true;const st=$('#gen-status'),pr=$('#gen-prog'),v=$('#gen-video'),cap=$('#gen-caption');
+  v.classList.remove('shown');v.pause();gbox.classList.remove('has-image');gctx.clearRect(0,0,gcan.width,gcan.height);
+  const key=localStorage.getItem('openai_rt_key')||$('#api-key').value.trim();
+  if(!useBackup&&key){
+    st.textContent='Tolker idéen …';noiseStart();const t0=performance.now();
+    const pt=setInterval(()=>{const s=(performance.now()-t0)/1000;pr.style.width=Math.min(92,s/40*100)+'%';
+      st.textContent=s<4?'Tolker idéen …':s<12?'Starter fra ren støy …':s<24?'Fjerner støy, steg for steg …':'Legger på lys og detaljer …'},250);
+    try{
+      const r=await fetch('/api/image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({apiKey:key,prompt:idea})});
+      const d=await r.json().catch(()=>({}));if(!r.ok||!d.image)throw new Error(d.error||('/api/image svarte '+r.status));
+      clearInterval(pt);pr.style.width='100%';gbox.classList.add('has-image');cap.textContent=`«${idea}» · ${((performance.now()-t0)/1000).toFixed(0)} sekunder`;
+      await revealImage(d.image);setTimeout(()=>{pr.style.width='0'},800);genBusy=false;return{ok:true,seconds:Math.round((performance.now()-t0)/1000)};
+    }catch(err){clearInterval(pt);noiseStop();pr.style.width='0';gctx.clearRect(0,0,gcan.width,gcan.height);st.textContent='Bildet kom ikke fram ('+err.message+'). Trykk B for backup.';genBusy=false;return{ok:false,error:err.message}}
+  }
+  // Backup: ferdig klipp, tydelig merket
+  const steps=['Tolker idéen …','Starter fra ren støy …','Legger på lys og detaljer …','Animerer …'];noiseStart();
   for(let i=0;i<steps.length;i++){st.textContent=steps[i];pr.style.width=((i+1)/steps.length*100)+'%';await sleep(useBackup?500:1300)}
-  if(!v.dataset.missing){v.classList.add('shown');playVideo(v);st.textContent=''}
+  noiseStop();gctx.clearRect(0,0,gcan.width,gcan.height);
+  if(!v.dataset.missing){v.classList.add('shown');playVideo(v);st.textContent='';gbox.classList.add('has-image');cap.textContent='Forhåndslaget backup-klipp'}
   else st.innerHTML=`<span class="glow" style="font-size:1.6em">${esc(idea||'Idéen deres')}</span>`;
-  setTimeout(()=>{pr.style.width='0'},800);genBusy=false;
+  setTimeout(()=>{pr.style.width='0'},800);genBusy=false;return{ok:true,backup:true};
 }
 $('#gen-btn').addEventListener('click',()=>generate(false));
 $('#idea-input').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();generate(false)}});
@@ -828,7 +921,7 @@ $('#ai-exe').addEventListener('click',e=>{$$('.w-ico').forEach(i=>i.classList.re
 /* Start */
 try{const k=localStorage.getItem('openai_rt_key');if(k)$('#api-key').value=k}catch(e){}
 goto(1);updatePill();
-window.presentation={goto,next,prev,playMusic,stopMusic,setVolume,runMission,runBackup,startFinale};
+window.presentation={goto,next,prev,playMusic,stopMusic,setVolume,runMission,runBackup,startFinale,generate,togglePortraits};
 }
 </script>
 </body>

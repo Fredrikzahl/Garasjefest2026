@@ -7,30 +7,40 @@
 4. Trykk **⚙️** nede til venstre (eller **V**), lim inn OpenAI API-nøkkelen og velg **Koble til**. Godta mikrofonen.
 5. Hold inne **V** og snakk med Nova. Slipp, så svarer hun.
 
-Nova kan bla («neste», «gå til scene 9»), styre musikken («spill synthwave», «skru ned til 30 prosent») og kjøre live oppdrag med nettsøk («Nova, finn ut …»).
-Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører lokal backup på scene 14 og 16.
+Nova kan bla («neste», «gå til scene 9»), styre musikken («spill synthwave», «skru ned til 30 prosent»), kjøre live oppdrag med nettsøk («Nova, finn ut …») og lage bilder live («Nova, lag et bilde av …»).
+Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup på scene 14 og 16.
 
 ## Taster
-→ / mellomrom: neste · ←: forrige · F: fullskjerm · hold V: snakk · M: musikk · N: vis/skjul Nova · P: vennebilder (scene 15) · B: backup
+→ / mellomrom: neste · ←: forrige · F: fullskjerm · hold V: snakk · M: musikk · N: vis/skjul Nova · B: backup
+**P** på scene 15: første trykk viser vennene i dag, andre trykk ruller inn epokeportrettene, tredje lukker.
+
+## Det som skjer i presentasjonen
+- **Scene 2 → 3:** skjermen slukkes som en gammel CRT før tidsreisen starter.
+- **Tekstscenene:** et levende nevralt nettverk pulserer i bakgrunnen.
+- **Scene 15:** V5 (gjengen snur seg under nordlyset) og så V6 (de jubler) når du trykker videre.
+- **Scene 16:** idéen fra salen blir et *ekte* AI-bilde, levert av `/api/image`. Mens modellen jobber, vises støy, og bildet avsløres fra grov støy til skarpt, slik diffusjonsmodeller faktisk jobber. Tar ca. 15–40 s. **B** viser et ferdig backup-klipp (merket som backup).
+- **Scene 17:** Nova bryter ut av rammen og sier avslutningsreplikken (nova_outro.mp4, med lyd).
 
 ## Mediefiler i `media/` (alt som mangler, får en pen reserve)
 | Fil | Innhold | Status |
 |---|---|---|
-| nova_avatar.jpg | Nova sitt ansikt | ✅ |
-| nova_loop.mp4 | Nova som beveger seg rolig (8 s loop) | ✅ |
-| nova_outro.mp4 | Nova sier avslutningsreplikken | ⏳ (ellers leser hun den opp) |
-| F1–F5.jpg | Vennene (F1 = verten) | ✅ foto · ⏳ epokeversjoner |
-| B1–B6.jpg | OpenArt-bildene | ✅ |
-| V1, V2, V3, V5, V6.mp4 | Korte AI-videoer, maks 10 s | ⏳ |
-| V7_backup.mp4 | Backup for «Live fra salen» | ⏳ |
-| Q1–Q3.jpg | AI eller ekte (Q2 = ekte foto) | ⏳ |
-| P1–P4.mp4 | Skjermopptak av nettsidene | ⏳ |
+| nova_avatar.jpg, nova_loop.mp4 | Nova i bilde-i-bilde | ✅ |
+| nova_outro.mp4 | Nova sier avslutningsreplikken på norsk (Veo 3.1 med lyd) | ✅ – lytt gjennom én gang |
+| F1–F5.jpg / F1–F5_era.jpg | Vennene i dag / i 1996, 2003, 2009, 2016, 2026 | ✅ |
+| G1.jpg | Gjengen samlet under nordlyset (startbilde for V6) | ✅ |
+| B1–B6.jpg | Scenebildene | ✅ |
+| V1, V2, V3.mp4 | Gutterommet, AI-hjernen, elgen (8 s) | ✅ |
+| V5, V6.mp4 | Finalen med gjengen (8 s hver) | ✅ |
+| V7_backup.mp4 | Isbjørn som kaptein på hurtigruta (backup scene 16) | ✅ |
+| Q1, Q3.jpg / Q2.jpg | AI-bilder / ekte foto (verten) | ✅ |
+| music_90s.mp3, music_synth.mp3, music_finale.mp3 | Bakgrunnsmusikk | ✅ |
+| P1–P4.mp4 | Skjermopptak av nettsidene | ⏳ ta opp selv (10–20 s, scroll rolig) |
 | E1.mp4, E2.mp4 | Utdrag fra Emergent-filmene (SaleM8, PlanM8) | ⏳ klippes med `kutt.sh` |
-| music_90s.mp3, music_synth.mp3, music_finale.mp3 | Bakgrunnsmusikk | ⏳ |
 
 Klipp en film: `./kutt.sh inn.mp4 00:12 9 media/E1.mp4 1.5`
+Skjermopptak av en nettside (QuickTime/OBS) kan klippes på samme måte: `./kutt.sh opptak.mov 0 15 media/P1.mp4`
 
 ## Personvern
 - API-nøkkelen lagres bare i nettleseren og sendes kun til `server.js` på din egen maskin.
 - Serveren lytter bare på denne maskinen (127.0.0.1).
-- Bildene av personer er holdt utenfor git.
+- Vennene har godkjent at bildene brukes og lagres i prosjektet.

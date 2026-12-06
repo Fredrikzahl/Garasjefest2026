@@ -2,6 +2,7 @@
 // Serverer presentasjonen og gir Nova to endepunkter:
 //   POST /session      → midlertidig Realtime-nøkkel (client_secret) for WebRTC
 //   POST /api/mission  → agentoppdrag med ekte nettsøk (OpenAI Responses API + web_search)
+//   POST /api/image    → live AI-bilde fra en idé i salen (OpenAI Images)
 // Start:  node server.js      (Node 18+, ingen avhengigheter)
 // Åpne:   http://localhost:8080
 const http = require('http');
@@ -13,6 +14,7 @@ const HOST = process.env.HOST || '127.0.0.1';
 const ROOT = __dirname;
 const RT_MODEL = process.env.REALTIME_MODEL || 'gpt-realtime';
 const MISSION_MODEL = process.env.MISSION_MODEL || 'gpt-4.1';
+const IMAGE_MODEL = process.env.IMAGE_MODEL || 'gpt-image-1';
 const OPENAI = 'https://api.openai.com/v1';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -110,6 +112,25 @@ async function handleMission(req, res) {
   return send(res, 200, parseResponse(r.json));
 }
 
+// Live bilde fra salen: en idé inn, ett ferdig AI-bilde ut (base64)
+async function handleImage(req, res) {
+  const body = await readBody(req);
+  const key = keyOf(body);
+  const idea = String(body.prompt || '').slice(0, 600);
+  if (!key) return send(res, 400, { error: 'Mangler API-nøkkel' });
+  if (!idea) return send(res, 400, { error: 'Tom idé' });
+  const prompt = `${idea}. Cinematic, photorealistic, wide 16:9 shot, dramatic light, rich detail, playful mood. ` +
+    'If no place is given, set it in Northern Norway in winter. No text, no logos.';
+  let r = await openai('/images/generations', key, { model: IMAGE_MODEL, prompt, size: '1536x1024', quality: 'medium', n: 1 });
+  if (!r.ok) r = await openai('/images/generations', key, { model: 'dall-e-3', prompt, size: '1792x1024', response_format: 'b64_json', n: 1 });
+  const d = r.ok && r.json.data && r.json.data[0];
+  if (!d || !(d.b64_json || d.url)) {
+    console.error('Bildefeil', r.status, r.json);
+    return send(res, 502, { error: (r.json.error && r.json.error.message) || 'Bildet feilet' });
+  }
+  return send(res, 200, { image: d.b64_json ? `data:image/png;base64,${d.b64_json}` : d.url });
+}
+
 function serveStatic(req, res) {
   const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const file = path.normalize(path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath));
@@ -135,6 +156,7 @@ http.createServer(async (req, res) => {
   try {
     if (req.method === 'POST' && req.url === '/session') return await handleSession(req, res);
     if (req.method === 'POST' && req.url === '/api/mission') return await handleMission(req, res);
+    if (req.method === 'POST' && req.url === '/api/image') return await handleImage(req, res);
     if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res);
     res.writeHead(405); res.end();
   } catch (e) {
