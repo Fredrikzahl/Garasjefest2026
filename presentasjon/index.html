@@ -932,9 +932,17 @@ const standbyEl=$('#standby');let standbyOn=true,rainRAF=null;
 function endStandby(){if(!standbyOn)return;standbyOn=false;standbyEl.classList.add('leaving');document.body.classList.remove('standby');
   setTimeout(()=>{cancelAnimationFrame(rainRAF);standbyEl.remove()},1100);goto(1)}
 standbyEl.addEventListener('click',endStandby);
+// 90-tallsmusikk på ventebildet. Nettleseren slipper ofte ikke lyd til før første tastetrykk/klikk,
+// så vi prøver straks, og ellers ved første berøring (f.eks. F for fullskjerm).
+let standbyMusicTried=false;
+function standbyMusic(){if(musicTrack||players.retro90s.dataset.missing)return;const a=players.retro90s;a.volume=0;
+  const p=a.play();if(p)p.then(()=>{musicTrack='retro90s';fadeMusicTo(ducked?Math.min(musicBase,.065):musicBase,1800);updatePill()}).catch(()=>{})}
+standbyMusic();
+['pointerdown','keydown'].forEach(t=>addEventListener(t,e=>{if(e.key==='m'||e.key==='M')return;if(!standbyMusicTried&&!musicTrack){standbyMusicTried=true;standbyMusic()}},{capture:true,once:false}));
 
 document.addEventListener('keydown',e=>{
   if(standbyOn){const k=e.key;if(k==='f'||k==='F'){toggleFs();return}
+    if(k==='m'||k==='M'){standbyMusicTried=true;musicTrack?stopMusic():playMusic('retro90s');return}
     if(k==='ArrowRight'||k===' '||k==='Enter'||k==='PageDown'){e.preventDefault();endStandby()}return}
   const typing=e.target.matches('input,textarea,[contenteditable]');
   if(e.key==='Escape'){if(modal.classList.contains('open'))closeSettings();else if(typing)e.target.blur();return}

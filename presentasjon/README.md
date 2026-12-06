@@ -15,7 +15,7 @@ Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup 
 **P** på scene 15: første trykk viser vennene i dag, andre trykk ruller inn epokeportrettene, tredje lukker.
 
 ## Det som skjer i presentasjonen
-- **Før start:** ventebilde med digitalt regn og «AI update from MrZahl». Det står og går til du trykker → / mellomrom / Enter eller klikker. **F** gir fullskjerm uten å starte.
+- **Før start:** ventebilde med digitalt regn og «AI update from MrZahl». Det står og går til du trykker → / mellomrom / Enter eller klikker. **F** gir fullskjerm uten å starte. 90-tallsmusikken starter når siden åpnes, eller ved første tastetrykk hvis nettleseren blokkerer lyd (trykk **F** når gjestene kommer). **M** slår den av og på.
 - **Scene 2 → 3:** skjermen slukkes som en gammel CRT før tidsreisen starter.
 - **Tekstscenene:** et levende nevralt nettverk pulserer i bakgrunnen.
 - **Scene 15:** V5 (gjengen snur seg under nordlyset) og så V6 (de jubler) når du trykker videre.
