@@ -41,9 +41,47 @@ h2{font-size:clamp(36px,4.6vw,88px)}
 .card strong{display:block;font-size:clamp(22px,2.1vw,40px);font-weight:600;line-height:1.15}
 .card span{display:block;color:#c3cadb;font-size:clamp(16px,1.25vw,24px);margin-top:.8vh}
 
+/* ---------- 13 · chat-kompis → isfjellet → agenter ---------- */
+.buddy{position:absolute;inset:0;z-index:2;padding:8vh 6vw 12vh;display:grid;grid-template-columns:1.05fr .95fr;grid-template-rows:auto 1fr;column-gap:4vw;transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.buddy h1{font-size:clamp(34px,4.3vw,90px)}
+.buddy .lead{margin-top:3vh}
+.buddy .tip{margin-top:1.4vh;font-size:clamp(26px,2.6vw,50px);font-weight:700;color:#fff;text-shadow:0 0 40px rgba(62,230,255,.5)}
+.chat{display:flex;flex-direction:column;gap:1.3vh;align-items:flex-end;align-self:start;transform-origin:50% 0;transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1),filter .9s}
+.chat .cq,.chat .ca{max-width:30em;padding:.7em 1em;border-radius:1.1em;font-size:clamp(16px,1.3vw,25px);line-height:1.3;opacity:0;transform:translateY(14px) scale(.96)}
+.chat .cq{background:#2b6bff;color:#fff;border-bottom-right-radius:.3em}
+.chat .ca{align-self:flex-start;background:rgba(230,236,255,.13);color:#dfe5f3;border-bottom-left-radius:.3em;backdrop-filter:blur(8px)}
+.active .chat .cq,.active .chat .ca{animation:bubble .5s cubic-bezier(.2,.9,.3,1.2) forwards}
+.active .chat>:nth-child(1){animation-delay:.6s}.active .chat>:nth-child(2){animation-delay:1.6s}.active .chat>:nth-child(3){animation-delay:2.6s}
+.active .chat>:nth-child(4){animation-delay:3.5s}.active .chat>:nth-child(5){animation-delay:4.4s}.active .chat>:nth-child(6){animation-delay:5.2s}
+@keyframes bubble{to{opacity:1;transform:none}}
+.chat .typing{display:flex;gap:.35em}.chat .typing i{width:.5em;height:.5em;border-radius:50%;background:#dfe5f3;animation:dot 1.2s infinite}
+.chat .typing i:nth-child(2){animation-delay:.15s}.chat .typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.deep{grid-column:1/-1;align-self:end;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vh 3vw;padding-top:3vh;border-top:2px solid rgba(62,230,255,.55);box-shadow:0 -30px 60px -40px rgba(62,230,255,.6);transform:translateY(40px)}
+.deep span{font-size:clamp(17px,1.7vw,34px);font-weight:600;color:#eaf6ff;padding-left:.8em;border-left:3px solid var(--cy);line-height:1.15}
+.deep.shown span{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.deep.shown span:nth-child(2){animation-delay:.12s}.deep.shown span:nth-child(3){animation-delay:.24s}.deep.shown span:nth-child(4){animation-delay:.36s}.deep.shown span:nth-child(5){animation-delay:.48s}.deep.shown span:nth-child(6){animation-delay:.6s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.scene[data-scene="13"][data-at="2"] .chat{opacity:.4;transform:scale(.82);filter:saturate(.6)}
+.scene[data-scene="13"]:is([data-at="3"],[data-at="4"],[data-at="5"],[data-at="6"],[data-at="7"]) .buddy{opacity:0;transform:translateY(-6vh);pointer-events:none}
+.scene[data-scene="13"]:not(:is([data-at="3"],[data-at="4"],[data-at="5"],[data-at="6"],[data-at="7"])) .shade{background:rgba(5,6,11,.82)}
+.scene[data-scene="13"] .shade{transition:background .9s}
+@media (prefers-reduced-motion:reduce){.active .chat .cq,.active .chat .ca{animation:none;opacity:1;transform:none}.deep.shown span{animation:none}}
+
 /* ---------- DOS ---------- */
 .dos{background:#000;place-items:start;font-family:VT323,monospace;color:#c6c6c6}
 .dos pre{font:inherit;font-size:clamp(26px,2.5vw,46px);line-height:1.22;padding:7vh 6vw;white-space:pre-wrap}
+.dos .boot-wrap{padding:5vh 6vw;font-size:clamp(20px,2.05vw,40px);line-height:1.2}
+.dos .boot-wrap pre{font-size:inherit;padding:0;margin:0;line-height:inherit}
+#welcome{margin:2.2vh 0 2.4vh;max-width:34em;padding:1.3em 1.6em 1.1em;background:#0000a8;color:#fff;border:.32em double #fff;outline:.35em solid #0000a8;box-shadow:.9em .9em 0 #262626,0 0 60px rgba(80,120,255,.35);position:relative;opacity:0;transform:scaleY(.04);transform-origin:50% 50%;transition:opacity .15s,transform .35s cubic-bezier(.2,.9,.3,1.2)}
+#welcome.on{opacity:1;transform:none}
+#welcome .wt{position:absolute;top:-.72em;left:50%;transform:translateX(-50%);background:#0000a8;padding:0 .6em;color:#ffff55;letter-spacing:.08em}
+#welcome-text{margin:0;white-space:pre-wrap;min-height:3.6em;text-wrap:pretty}
+#welcome-text b{color:#ffff55;font-weight:400}
+#cheers{margin:.5em 0 0;text-align:right;font-size:1.9em;line-height:1;color:#ffff55;letter-spacing:.12em;opacity:0;text-shadow:0 0 18px rgba(255,255,85,.7)}
+#cheers.on{opacity:1;animation:cheers 1.6s steps(2) 3}
+@keyframes cheers{50%{color:#fff;text-shadow:0 0 30px #fff}}
+@media (prefers-reduced-motion:reduce){#welcome{transition:none}#cheers.on{animation:none}}
 .dos .hl{color:#fff}
 .cursor::after{content:"_";animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -143,6 +181,7 @@ h2{font-size:clamp(36px,4.6vw,88px)}
   transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .4s,opacity .6s,width .9s cubic-bezier(.2,.8,.2,1),right .9s cubic-bezier(.2,.8,.2,1),bottom .9s cubic-bezier(.2,.8,.2,1)}
 #nova-pip.hidden{opacity:0;transform:translateY(20px) scale(.92);pointer-events:none}
 #nova-pip::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(62,230,255,.6),transparent 30%,transparent 70%,rgba(166,107,255,.7));mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px}
+#nova-pip .nv{transition:opacity .7s ease}#nova-pip .nv.off{opacity:0}
 #nova-pip video,#nova-pip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
 #nova-pip .orb{position:absolute;inset:0;display:grid;place-items:center;font:800 64px/1 Sora;color:var(--cy);text-shadow:0 0 40px var(--cy)}
 .pip-badge{position:absolute;left:12px;top:12px;z-index:4;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(5,6,11,.72);backdrop-filter:blur(8px);font:700 13px/1 JetBrains Mono,monospace;letter-spacing:.08em}
@@ -169,6 +208,7 @@ body.finale .scene[data-scene="17"] pre{opacity:0;transition:opacity 1s}
 #music-pill{padding:10px 14px;border-radius:12px;background:rgba(10,12,22,.78);border:1px solid rgba(255,255,255,.14);font:13px/1.2 JetBrains Mono,monospace;color:var(--dim);white-space:nowrap}
 #music-pill.playing{color:var(--cy);border-color:rgba(62,230,255,.45)}
 body.pip-on .scene:not(.dos):not(.w31){padding-right:calc(clamp(170px,12.5vw,250px) + 3.2vw)}
+body.pip-on .buddy{padding-right:calc(clamp(170px,12.5vw,250px) + 4.5vw)}
 body.pip-on .scene .wrap{width:min(1560px,calc(100% - 5vw));margin-left:5vw}
 #hud{position:fixed;right:20px;bottom:16px;z-index:50;font:700 15px/1 JetBrains Mono,monospace;color:#6c7488}
 #progress-bar{position:fixed;left:0;bottom:0;height:3px;width:0;z-index:51;background:linear-gradient(90deg,var(--vi),var(--cy));transition:width .7s ease}
@@ -249,7 +289,15 @@ body.portraits-open #nova-pip{opacity:0;pointer-events:none}
 
 <!-- 1 · Oppstart -->
 <section class="scene dos scan" data-scene="1" data-steps="1">
-  <pre id="boot"></pre>
+  <div class="boot-wrap">
+    <pre id="boot"></pre>
+    <div id="welcome" aria-live="polite">
+      <div class="wt">WELCOME.TXT</div>
+      <p id="welcome-text"></p>
+      <p id="cheers">CHEERS!</p>
+    </div>
+    <pre id="boot-prompt"></pre>
+  </div>
 </section>
 
 <!-- 2 · Windows 3.11 -->
@@ -400,16 +448,37 @@ body.portraits-open #nova-pip{opacity:0;pointer-events:none}
 </section>
 
 <!-- 13 · Agenter -->
-<section class="scene" data-scene="13" data-steps="4">
+<section class="scene" data-scene="13" data-steps="7">
   <img class="media-bg zoom" src="media/B5.jpg" alt="" style="opacity:.75">
   <div class="shade"></div>
-  <div class="wrap bottom">
-    <h1>AI som ikke bare svarer.<br><span class="glow">Den gjør.</span></h1>
+  <!-- Del 1: AI som chat-kompis → toppen av isfjellet -->
+  <div class="buddy">
+    <div class="buddy-text">
+      <h1>De fleste bruker AI som en <span class="glow" style="white-space:nowrap">chat-kompis</span>.</h1>
+      <p class="lead step" data-step="1">Det er kjempebra.</p>
+      <p class="tip step" data-step="2">Men det er bare toppen av isfjellet.</p>
+    </div>
+    <div class="chat" aria-label="Typiske spørsmål til en AI-chat">
+      <div class="cq">Skriv en hyggelig bursdagshilsen til svigermor.</div>
+      <div class="ca">Selvsagt! Her er tre forslag …</div>
+      <div class="cq">Hva er egentlig forskjellen på en ETF og et fond?</div>
+      <div class="cq">Svar på denne e-posten for meg. Høflig, men bestemt.</div>
+      <div class="cq">Hva kan jeg lage til middag med kylling og brokkoli?</div>
+      <div class="ca typing"><i></i><i></i><i></i></div>
+    </div>
+    <div class="deep step" data-step="2" aria-label="Det som ligger under vannflaten">
+      <span>Agenter som gjør jobben</span><span>Apper og nettsider</span><span>Bilder, video og musikk</span>
+      <span>Analyse av egne tall</span><span>Automatisere hverdagen</span><span>En medprogramleder som styrer showet</span>
+    </div>
+  </div>
+  <!-- Del 2: agenter -->
+  <div class="wrap bottom agents">
+    <h1 class="step" data-step="3">AI som ikke bare svarer.<br><span class="glow">Den gjør.</span></h1>
     <div class="cards c4">
-      <div class="card step" data-step="1"><b>1. OPPDRAG</b><span>«Fiks dette for meg.»</span></div>
-      <div class="card step" data-step="2"><b>2. PLAN</b><span>Deler oppgaven i steg.</span></div>
-      <div class="card step" data-step="3"><b>3. VERKTØY</b><span>Søker på nettet, leser, regner, skriver.</span></div>
-      <div class="card step" data-step="4"><b>4. FERDIG</b><span>Leverer resultatet – mens du ser på.</span></div>
+      <div class="card step" data-step="4"><b>1. OPPDRAG</b><span>«Fiks dette for meg.»</span></div>
+      <div class="card step" data-step="5"><b>2. PLAN</b><span>Deler oppgaven i steg.</span></div>
+      <div class="card step" data-step="6"><b>3. VERKTØY</b><span>Søker på nettet, leser, regner, skriver.</span></div>
+      <div class="card step" data-step="7"><b>4. FERDIG</b><span>Leverer resultatet – mens du ser på.</span></div>
     </div>
   </div>
 </section>
@@ -485,7 +554,8 @@ Medprogramleder: Nova.
 <div id="nova-pip" class="hidden" role="button" tabindex="0" aria-label="Nova, medprogramleder">
   <div class="orb">N</div>
   <img id="nova-img" src="media/nova_avatar.jpg" alt="">
-  <video id="nova-video" src="media/nova_loop.mp4" muted playsinline loop autoplay preload="auto"></video>
+  <video id="nova-video" class="nv" src="media/nova_loop.mp4" muted playsinline autoplay preload="auto"></video>
+  <video id="nova-video2" class="nv off" src="media/nova_loop2.mp4" muted playsinline preload="auto"></video>
   <div class="pip-badge"><b>NOVA</b><span>·</span><i>LIVE</i></div>
   <div id="nova-caption"></div>
 </div>
@@ -574,12 +644,28 @@ function refreshDuck(){const want=pttHeld||novaSpeaking;if(want===ducked)return;
 
 /* ================= Scene-spesifikt ================= */
 // 1 · Oppstart
-const boot=$('#boot');let bootReady=false,bootTimer=null;
-const BOOT=["AMIBIOS (C) 1992 American Megatrends Inc.","486DX2-66 CPU  ·  Minnetest: 4096 KB OK","","Starter DOS …","HIMEM is testing extended memory … done.","MOUSE DRIVER installert","SoundBlaster 16 · A220 I5 D1 H5 T6",""];
-function runBoot(){clearInterval(bootTimer);bootReady=false;boot.textContent='';boot.classList.remove('cursor');let i=0;
-  bootTimer=setInterval(()=>{if(cur!==1){clearInterval(bootTimer);return}
-    if(i<BOOT.length){boot.textContent+=BOOT[i++]+'\n'}else{clearInterval(bootTimer);boot.textContent+='C:\\> ';boot.classList.add('cursor');bootReady=true}},300)}
-function typeWin(){let k=0;const w='WIN';const t=setInterval(()=>{boot.textContent+=w[k++];if(k>=w.length){clearInterval(t);setTimeout(()=>{if(cur===1)goto(2)},800)}},230)}
+const boot=$('#boot'),bootPrompt=$('#boot-prompt'),welcome=$('#welcome'),welcomeText=$('#welcome-text'),cheers=$('#cheers');
+let bootReady=false,bootRun=0;
+const BOOT=["AMIBIOS (C) 1992 American Megatrends Inc.","486DX2-66 CPU  ·  Memory test: 4096 KB OK","","Starting MS-DOS …","HIMEM is testing extended memory … done.","MOUSE DRIVER installed","SoundBlaster 16 · A220 I5 D1 H5 T6",""];
+// Velkomsthilsenen på åpningsbildet (engelsk). <b> blir gult.
+const WELCOME="Welcome to this year's <b>Garage Party at Marko's</b>.\nTonight's short session takes you into the universe of AI, and gives you a glimpse of what the past year has been spent on.";
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function welcomeHTML(n){// første n synlige tegn av WELCOME, med tagger intakte
+  let out='',c=0,i=0;while(i<WELCOME.length&&c<n){if(WELCOME[i]==='<'){const j=WELCOME.indexOf('>',i);out+=WELCOME.slice(i,j+1);i=j+1;continue}out+=WELCOME[i++];c++}
+  return out+(/<b>[^<]*$/.test(out)?'</b>':'')}
+const WELCOME_LEN=WELCOME.replace(/<[^>]+>/g,'').length;
+function finishBoot(){bootRun++;boot.textContent=BOOT.join('\n')+'\nC:\\> type welcome.txt\n';welcome.classList.add('on');welcomeText.innerHTML=welcomeHTML(1e9);cheers.classList.add('on');bootPrompt.textContent='C:\\> ';bootPrompt.classList.add('cursor');bootReady=true}
+async function runBoot(){const id=++bootRun,alive=()=>id===bootRun&&cur===1;
+  bootReady=false;boot.textContent='';bootPrompt.textContent='';bootPrompt.classList.remove('cursor');welcome.classList.remove('on');welcomeText.innerHTML='';cheers.classList.remove('on');
+  if(reduceMotion){finishBoot();return}
+  for(const l of BOOT){await wait(260);if(!alive())return;boot.textContent+=l+'\n'}
+  await wait(400);boot.textContent+='C:\\> ';
+  for(const ch of 'type welcome.txt'){await wait(70);if(!alive())return;boot.textContent+=ch}
+  await wait(350);if(!alive())return;boot.textContent+='\n';welcome.classList.add('on');await wait(450);
+  for(let n=1;n<=WELCOME_LEN;n++){if(!alive())return;welcomeText.innerHTML=welcomeHTML(n);await wait(WELCOME[n]==='\n'?400:28)}
+  await wait(500);if(!alive())return;cheers.classList.add('on');
+  await wait(1200);if(!alive())return;bootPrompt.textContent='C:\\> ';bootPrompt.classList.add('cursor');bootReady=true}
+function typeWin(){let k=0;const w='WIN';const t=setInterval(()=>{bootPrompt.textContent+=w[k++];if(k>=w.length){clearInterval(t);setTimeout(()=>{if(cur===1)goto(2)},800)}},230)}
 // 3 · Årstall
 let yearT=null;function runYear(){const el=$('#year');let y=1992;el.textContent=y;clearInterval(yearT);yearT=setInterval(()=>{if(y>=2016||cur!==3){clearInterval(yearT);return}el.textContent=++y},420)}
 // 5 · Go-brett
@@ -633,6 +719,7 @@ function crtOff(){if(reduceMotion)return Promise.resolve();const el=$('#crt-off'
 function render(){
   scenes.forEach((s,i)=>s.classList.toggle('active',i+1===cur));
   const s=sceneEl(cur);
+  s.dataset.at=step;
   s.querySelectorAll('.step').forEach(e=>e.classList.toggle('shown',+e.dataset.step<=step));
   $('#hud').textContent=`${cur} / ${TOTAL}`;
   $('#progress-bar').style.width=(cur/TOTAL*100)+'%';
@@ -658,7 +745,7 @@ function goto(n){
 function next(){
   if(standbyOn){endStandby();return}
   const max=+sceneEl(cur).dataset.steps||0;
-  if(cur===1){if(!bootReady){return}if(step===0){step=1;typeWin()}return}
+  if(cur===1){if(!bootReady){finishBoot();return}if(step===0){step=1;typeWin()}return}
   if(cur===15&&step===0){step=1;const v=$('#finale-video');v.dataset.src6='1';delete v.dataset.missing;v.src='media/V6.mp4';playVideo(v);render();return}
   if(cur===17&&step===0){step=1;render();setTimeout(startFinale,900);return}
   if(cur===17&&finaleOn){showRobot(!robotEl.classList.contains('open'));return}
@@ -671,6 +758,13 @@ function prev(){goto(cur-1)}
 /* ================= Nova: PiP ================= */
 const pip=$('#nova-pip'),novaVideo=$('#nova-video'),novaImg=$('#nova-img'),caption=$('#nova-caption');
 novaVideo.addEventListener('error',()=>{novaVideo.style.display='none'},true);
+// To Nova-klipp som går etter hverandre i loop med myk overgang. Mangler klipp 2, looper klipp 1 alene.
+const novaVideo2=$('#nova-video2');let nvA=novaVideo,nvB=novaVideo2,nv2ok=true;
+novaVideo2.addEventListener('error',()=>{nv2ok=false;novaVideo2.style.display='none';novaVideo.classList.remove('off');novaVideo.loop=true;novaVideo.play().catch(()=>{})},true);
+function nvSwap(e){if(e.target!==nvA)return;
+  if(!nv2ok){nvA.currentTime=0;nvA.play().catch(()=>{});return}
+  nvB.currentTime=0;nvB.play().catch(()=>{});nvB.classList.remove('off');nvA.classList.add('off');[nvA,nvB]=[nvB,nvA]}
+novaVideo.addEventListener('ended',nvSwap);novaVideo2.addEventListener('ended',nvSwap);
 novaImg.addEventListener('error',()=>{novaImg.style.display='none'});
 function updatePip(){const autoShow=cur>2;const show=novaOverride===null?autoShow:novaOverride;pip.classList.toggle('hidden',!show);document.body.classList.toggle('pip-on',show&&!pip.classList.contains('finale-breakout'))}
 function setCaption(t){caption.textContent=t;caption.classList.toggle('on',!!t)}
@@ -703,7 +797,7 @@ function speakOutro(){
   try{const u=new SpeechSynthesisUtterance(OUTRO);u.lang='nb-NO';u.rate=.95;const nb=speechSynthesis.getVoices().find(v=>/^(nb|no|nn)/i.test(v.lang));if(nb)u.voice=nb;
     u.onstart=()=>setSpeaking(true);u.onend=()=>{setSpeaking(false);setTimeout(()=>{if(finaleOn)showRobot(true)},1800)};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
-function leaveFinale(){if(!finaleOn)return;finaleOn=false;showRobot(false);document.body.classList.remove('finale');pip.classList.remove('finale-breakout','has-film');pip.querySelectorAll('video:not(#nova-video)').forEach(v=>v.remove());setCaption('');try{speechSynthesis.cancel()}catch(e){}}
+function leaveFinale(){if(!finaleOn)return;finaleOn=false;showRobot(false);document.body.classList.remove('finale');pip.classList.remove('finale-breakout','has-film');pip.querySelectorAll('video:not(.nv)').forEach(v=>v.remove());setCaption('');try{speechSynthesis.cancel()}catch(e){}}
 
 /* ================= Nova: Realtime (WebRTC) ================= */
 const rt={pc:null,dc:null,mic:null,track:null,api:'ga',format:'ga',connected:false,responseActive:false,needFollowup:false,triedBeta:false};
@@ -718,7 +812,7 @@ Du styrer presentasjonen med verktøy. Bruk dem med en gang når verten ber om d
 - control_music og set_volume for stemningen (retro90s til DOS og 90-tall, synthwave til AI-delen, finale til slutten).
 - run_agent_mission når noen ber deg finne ut eller undersøke noe på nettet. Oppsummer så resultatet høyt, kort og konkret.
 - generate_image når noen i salen roper ut en idé til et bilde. Kommenter bildet kort og morsomt når det er ferdig.
-Scener: 1 oppstart, 2 Windows 3.11, 3 1992–2016, 4 den spede begynnelsen, 5 Go 2016, 6 hva er AI, 7 gjett neste ord, 8 eksplosjonen, 9 elgen, 10 AI eller ekte, 11 vertens nettsider, 12 vertens apper SaleM8 og PlanM8, 13 AI-agenter, 14 live agentoppdrag, 15 neste kapittel med vennebilder, 16 live fra salen, 17 slutt.
+Scener: 1 oppstart, 2 Windows 3.11, 3 1992–2016, 4 den spede begynnelsen, 5 Go 2016, 6 hva er AI, 7 gjett neste ord, 8 eksplosjonen, 9 elgen, 10 AI eller ekte, 11 vertens nettsider, 12 vertens apper SaleM8 og PlanM8, 13 de fleste bruker AI som chat-kompis, men det er bare toppen av isfjellet, så AI-agenter, 14 live agentoppdrag, 15 neste kapittel med vennebilder, 16 live fra salen, 17 slutt.
 Ikke dikt opp fakta om gjestene. Hvis du ikke vet, si det med humor.`;
 
 // Sjarmemodus (S slår av/på, også midt i samtalen): flørtende og lun, men alltid stueren

@@ -16,6 +16,8 @@ Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup 
 
 ## Det som skjer i presentasjonen
 - **Før start:** ventebilde med digitalt regn og «AI update from MrZahl». Det står og går til du trykker → / mellomrom / Enter eller klikker. **F** gir fullskjerm uten å starte. 90-tallsmusikken starter når siden åpnes, eller ved første tastetrykk hvis nettleseren blokkerer lyd (trykk **F** når gjestene kommer). **M** slår den av og på.
+- **Scene 1:** DOS starter, skriver `type welcome.txt`, og en blå DOS-boks skriver ut den engelske velkomsten til garasjefesten hos Marko, med et blinkende **CHEERS!** til slutt. Trykker du → før den er ferdig, hopper den rett til slutten. Neste trykk skriver `WIN`. Teksten ligger i `WELCOME` i index.html.
+- **Scene 13:** «De fleste bruker AI som en chat-kompis» med typiske chat-spørsmål som dukker opp. Neste trykk: «Det er kjempebra.» Neste: «Men det er bare toppen av isfjellet», og alt under vannflaten kommer fram. Deretter går den over til agentdelen («AI som ikke bare svarer. Den gjør.»).
 - **Scene 2 → 3:** skjermen slukkes som en gammel CRT før tidsreisen starter.
 - **Tekstscenene:** et levende nevralt nettverk pulserer i bakgrunnen.
 - **Scene 15:** V5 (gjengen snur seg under nordlyset) og så V6 (de jubler) når du trykker videre.
@@ -27,7 +29,7 @@ Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup 
 ## Mediefiler i `media/` (alt som mangler, får en pen reserve)
 | Fil | Innhold | Status |
 |---|---|---|
-| nova_avatar.jpg, nova_loop.mp4 | Nova i bilde-i-bilde | ✅ |
+| nova_avatar.jpg, nova_loop.mp4, nova_loop2.mp4 | Nova i bilde-i-bilde. De to klippene går etter hverandre i loop med myk overgang (klipp 2: Nova i kveldsantrekk). | ✅ |
 | nova_outro.mp4 | Nova sier avslutningsreplikken på norsk (Veo 3.1 med lyd) | ✅ – lytt gjennom én gang |
 | F1–F5.jpg / F1–F5_era.jpg | Vennene i dag / i 1996, 2003, 2009, 2016, 2026 | ✅ |
 | G1.jpg | Gjengen samlet under nordlyset (startbilde for V6) | ✅ |
