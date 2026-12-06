@@ -5,449 +5,829 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fra C:\> til AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=Sora:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Sora:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: kino og nostalgi, kort tekst, store øyeblikk – en vennekveld, ikke et foredrag.
-   IDEA: en datamaskin som oppgraderer seg selv slide for slide, fra DOS til AI.
-   PICTURE: bildene og videoene fyller hele skjermen, med zoom og lys.
-   COLOUR and TYPE: VT323 på svart for DOS, gråblått for 3.11, Sora på dyp natt med cyan/fiolett for AI-tiden.
-   LAYOUT: én scene om gangen i fullskjerm, steg-for-steg-avsløring, tynn tidslinje nederst. */
-:root{color-scheme:dark;--night:#05060b;--ink:#eef1f8;--dim:#8a93a8;--cy:#3ee6ff;--vi:#a66bff;--hot:#ff4d6d}
-*{box-sizing:border-box;min-width:0;margin:0}
+/* VOICE: vennekveld i Tromsø – kino, nostalgi og glimt i øyet. Kort tekst, store øyeblikk.
+   IDEA: en datamaskin som oppgraderer seg selv fra DOS til AI, med Nova som medprogramleder i et levende bilde-i-bilde.
+   PICTURE: bilder og video i fullskjerm, Nova i en glødende FaceTime-ramme, live terminal for agentoppdraget.
+   COLOUR and TYPE: VT323 på svart (DOS) · teal/grå 3D (3.11) · Sora på #05060b med cyan #3ee6ff og fiolett #a66bff.
+   LAYOUT: én scene om gangen, 1920×1080-tenkt, lesbar fra sofaen; dock nede til venstre, HUD nede til høyre. */
+:root{color-scheme:dark;--bg:#05060b;--ink:#eef1f8;--dim:#9aa3b8;--cy:#3ee6ff;--vi:#a66bff;--hot:#ff3b5c;--ok:#2bd47d;--fs:clamp(18px,1.55vw,30px)}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html,body{height:100%;background:#000;overflow:hidden}
-body{color:var(--ink);font:18px/1.5 Sora,system-ui,sans-serif;cursor:default}
-.slide{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s;display:grid;place-items:center;overflow:hidden;background:var(--night)}
-.slide.on{opacity:1;visibility:visible;transition:opacity .8s ease}
-[data-s]{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
-[data-s].vis{opacity:1;transform:none}
-h1,h2{font-weight:700;line-height:1.05;text-wrap:balance;letter-spacing:-.02em}
-h1{font-size:clamp(40px,7vw,104px)}h2{font-size:clamp(32px,4.6vw,68px)}
-.lead{font-size:clamp(18px,2vw,30px);color:#c9d0e0;font-weight:300}
-.bg{position:absolute;inset:-4%;background-size:cover;background-position:center}
-.on .kb{animation:kb 22s ease-out forwards}
-@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
-.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.25) 50%,rgba(0,0,0,.85))}
-.wrap{position:relative;width:min(1240px,90vw);z-index:2}
-.bottom{align-self:end;padding-bottom:9vh}
-video.clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
-video.clip.missing{display:none}
+body{color:var(--ink);font:400 var(--fs)/1.45 Sora,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+#stage{position:fixed;inset:0}
+.scene{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s linear .9s}
+.scene.active{opacity:1;visibility:visible;transition:opacity .9s ease}
+.wrap{position:relative;z-index:3;width:min(1560px,88vw)}
+.bottom{align-self:end;padding-bottom:12vh}
+h1,h2{font-weight:800;line-height:1.04;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(44px,6.4vw,124px)}
+h2{font-size:clamp(36px,4.6vw,88px)}
+.kicker{font:700 clamp(15px,1.05vw,20px)/1 JetBrains Mono,monospace;color:var(--cy);letter-spacing:.06em;margin-bottom:2.2vh}
+.lead{font-size:clamp(20px,1.9vw,36px);font-weight:300;color:#cdd3e2}
+.glow{color:#fff;text-shadow:0 0 42px rgba(62,230,255,.55)}
+.step{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.step.shown{opacity:1;transform:none}
+.media-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,6,11,.25),rgba(5,6,11,.35) 45%,rgba(5,6,11,.92))}
+.zoom{animation:none}.active .zoom{animation:kb 24s ease-out forwards}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
+.cards{display:grid;gap:1.4vw;margin-top:4vh}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.card{padding:clamp(16px,1.6vw,32px);border-radius:18px;background:rgba(14,18,34,.72);backdrop-filter:blur(12px);border:1px solid rgba(62,230,255,.28);box-shadow:0 0 50px rgba(62,230,255,.08)}
+.card b{display:block;font:700 clamp(14px,1vw,19px)/1.2 JetBrains Mono,monospace;color:var(--cy);letter-spacing:.05em;margin-bottom:1vh}
+.card strong{display:block;font-size:clamp(22px,2.1vw,40px);font-weight:600;line-height:1.15}
+.card span{display:block;color:#c3cadb;font-size:clamp(16px,1.25vw,24px);margin-top:.8vh}
 
-/* DOS */
-.dos{background:#000;font-family:VT323,monospace;color:#c8c8c8;place-items:start}
-.dos pre{font:inherit;font-size:clamp(22px,2.6vw,40px);line-height:1.25;padding:6vh 6vw;white-space:pre-wrap}
-.cur::after{content:"_";animation:blink 1s steps(1) infinite}
+/* ---------- DOS ---------- */
+.dos{background:#000;place-items:start;font-family:VT323,monospace;color:#c6c6c6}
+.dos pre{font:inherit;font-size:clamp(26px,2.5vw,46px);line-height:1.22;padding:7vh 6vw;white-space:pre-wrap}
+.dos .hl{color:#fff}
+.cursor::after{content:"_";animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.crt::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px);mix-blend-mode:multiply}
-.crt::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.7))}
+.scan::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 2px,transparent 2px 4px)}
+.scan::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75))}
 
-/* 3.11-aktig skrivebord */
-.w31{background:#008080;font:16px/1.3 "MS Sans Serif",Tahoma,Arial,sans-serif;color:#000}
-.win{position:absolute;left:7vw;top:8vh;width:min(1150px,86vw);font-size:22px;background:#c0c0c0;border:2px solid #000;box-shadow:inset 1px 1px #fff,inset -1px -1px #808080}
-.tb{background:#000080;color:#fff;font-weight:700;text-align:center;padding:3px 6px;display:flex;justify-content:space-between}
-.tb i{width:18px;height:16px;background:#c0c0c0;box-shadow:inset 1px 1px #fff,inset -1px -1px #404040;display:inline-block}
-.menu{padding:2px 8px;border-bottom:1px solid #808080;display:flex;gap:16px;background:#fff}
-.icons{background:#fff;margin:6px;min-height:52vh;align-content:start;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:28px 18px;border:1px solid #808080}
-.ico{display:grid;justify-items:center;gap:8px;text-align:center;font-size:20px;cursor:pointer;user-select:none}
-.ico svg{width:96px;height:96px}
-.ico:hover span,.ico.sel span{background:#000080;color:#fff}
-.err{position:absolute;left:50%;top:55%;translate:-50% -50%;width:min(720px,86vw);font-size:22px;background:#c0c0c0;border:2px solid #000;box-shadow:inset 1px 1px #fff,inset -1px -1px #808080,6px 6px 0 rgba(0,0,0,.35);display:none}
-.err.vis{display:block}
-.err .body{display:flex;gap:18px;align-items:center;padding:28px 26px 12px;font-size:28px}
-.err .stop{flex:none;width:48px;height:48px;border-radius:50%;background:#e00;color:#fff;display:grid;place-items:center;font-weight:700;font-size:26px;border:2px solid #000}
-.btn{display:block;margin:12px auto 18px;padding:5px 30px;background:#c0c0c0;border:2px solid #000;box-shadow:inset 1px 1px #fff,inset -2px -2px #808080;font:inherit}
+/* ---------- Windows 3.11 ---------- */
+.w31{background:#008080;font:22px/1.3 "MS Sans Serif",Tahoma,Arial,sans-serif;color:#000;place-items:start}
+.w-win{position:absolute;left:6vw;top:7vh;width:min(1240px,84vw);background:#c0c0c0;border:2px solid #000;box-shadow:inset 2px 2px #fff,inset -2px -2px #808080}
+.w-title{background:#000080;color:#fff;font-weight:700;display:flex;justify-content:space-between;align-items:center;padding:4px 6px}
+.w-title i{width:22px;height:20px;background:#c0c0c0;box-shadow:inset 1px 1px #fff,inset -1px -1px #404040;display:inline-block}
+.w-menu{display:flex;gap:22px;padding:3px 10px;background:#fff;border-bottom:1px solid #808080}
+.w-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;padding:46px 26px;margin:8px;min-height:52vh;align-content:start;background:#fff;border:1px solid #808080}
+.w-ico{display:grid;justify-items:center;gap:10px;text-align:center;user-select:none}
+.w-ico svg{width:104px;height:104px}
+.w-ico.sel span{background:#000080;color:#fff}
+.w-err{position:absolute;left:50%;top:56%;translate:-50% -50%;width:min(760px,86vw);background:#c0c0c0;border:2px solid #000;box-shadow:inset 2px 2px #fff,inset -2px -2px #808080,8px 8px 0 rgba(0,0,0,.35);opacity:0;transform:scale(.96);transition:opacity .15s,transform .15s}
+.w-err.shown{opacity:1;transform:none}
+.w-err .body{display:flex;gap:22px;align-items:center;padding:32px 28px 14px;font-size:30px}
+.w-stop{flex:none;width:58px;height:58px;border-radius:50%;background:#e00;color:#fff;display:grid;place-items:center;font-weight:700;font-size:32px;border:2px solid #000}
+.w-btn{display:block;margin:14px auto 22px;padding:6px 44px;background:#c0c0c0;border:2px solid #000;box-shadow:inset 2px 2px #fff,inset -2px -2px #808080;font:inherit}
 
-/* Montasje */
-.year{font:700 clamp(80px,16vw,240px)/1 Sora,sans-serif;letter-spacing:-.05em;color:#fff;mix-blend-mode:overlay;opacity:.9}
-.facts{display:grid;gap:14px;margin-top:3vh}
-.fact{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:20px;align-items:baseline;font-size:clamp(20px,2.4vw,38px)}
-.fact b{color:#fff}.fact .a{color:#9aa3b5;text-align:right;font-family:VT323,monospace;font-size:1.25em}.fact .arr{color:var(--cy)}
-.gen{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 2s ease}
-.gen.vis{opacity:1}
-
-/* Go */
-.go svg{width:min(56vh,80vw);height:auto;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
-
-/* AI */
-canvas.net{position:absolute;inset:0;width:100%;height:100%;z-index:1}
-.steps{display:grid;gap:18px;margin-top:4vh;font-size:clamp(20px,2.4vw,36px);font-weight:300}
-.steps b{color:var(--cy);font-weight:500}
-.sent{font-size:clamp(28px,4vw,60px);font-weight:500;line-height:1.2}
-.sent em{font-style:normal;color:var(--cy);border-bottom:4px solid var(--cy)}
-.bars{display:grid;gap:12px;margin-top:5vh;max-width:900px}
-.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 4em;gap:16px;align-items:center;font-size:clamp(18px,2vw,30px)}
-.bar .t{height:30px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
-.bar .t i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--vi),var(--cy));border-radius:6px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
-.bar .p{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
-
-/* Tidslinje 2022–2026 */
-.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2vw;margin-top:6vh;position:relative}
-.tl::before{content:"";position:absolute;left:0;right:0;top:11px;height:2px;background:linear-gradient(90deg,var(--vi),var(--cy))}
-.tl div{position:relative;padding-top:40px}
-.tl div::before{content:"";position:absolute;top:2px;left:0;width:20px;height:20px;border-radius:50%;background:var(--cy);box-shadow:0 0 24px var(--cy)}
-.tl b{display:block;font-size:clamp(22px,2.6vw,40px)}.tl span{color:#b8c0d2;font-size:clamp(15px,1.4vw,21px)}
-
-/* Samme motiv */
-.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw;margin-top:4vh}
-.tri figure{aspect-ratio:16/10;border-radius:14px;overflow:hidden;position:relative;background:#111 center/cover}
-.tri figure div{position:absolute;inset:-8px;background:inherit;background-size:cover;background-position:center}
-.tri figcaption{position:absolute;left:14px;bottom:10px;z-index:2;font-weight:700;font-size:clamp(20px,2.4vw,36px);text-shadow:0 2px 12px #000}
-.y15 div{filter:blur(9px) saturate(2.4) hue-rotate(40deg) contrast(1.4)}
-.y22 div{filter:blur(2.2px) saturate(1.2)}
-
-/* Quiz */
-.quiz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw;margin-top:4vh}
-.card{aspect-ratio:3/4;border-radius:18px;position:relative;overflow:hidden;cursor:pointer;background:#141824 center/cover;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.card .ph{position:absolute;inset:0;display:grid;place-items:center;color:#5b6478;font-size:22px}
-.card .lab{position:absolute;inset:auto 0 0 0;padding:18px;font-weight:700;font-size:clamp(22px,2.6vw,40px);text-align:center;transform:translateY(100%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.card.open .lab{transform:none}
-.lab.ai{background:linear-gradient(0deg,rgba(166,107,255,.95),rgba(166,107,255,.6))}.lab.real{background:linear-gradient(0deg,rgba(40,200,120,.95),rgba(40,200,120,.6))}
-
-/* Prosjekter */
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6vw;margin-top:4vh}
-.site{border-radius:12px;overflow:hidden;background:#11151f;box-shadow:0 20px 50px rgba(0,0,0,.5);transform:translateY(20px)}
-.site .bar2{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#1c2230;font:13px JetBrains Mono,monospace;color:#9aa3b5}
-.site .bar2 i{width:9px;height:9px;border-radius:50%;background:#3a4358}
-.site .shot{aspect-ratio:16/10;background:linear-gradient(135deg,#1e2a44,#2b1d44) center/cover;display:grid;place-items:center;color:#c9d0e0;font-size:clamp(16px,1.6vw,24px);font-weight:500;position:relative;overflow:hidden}
-.site .shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.big{font-size:clamp(40px,5.5vw,84px)}
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vw;margin-top:4vh}
-.duo .site{transform:none}
-.duo .shot{aspect-ratio:16/9}
-
-/* Agenter */
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vw;margin-top:5vh}
-.node{padding:22px;border-radius:16px;background:rgba(10,14,28,.72);backdrop-filter:blur(10px);border:1px solid rgba(62,230,255,.35);box-shadow:0 0 40px rgba(62,230,255,.12)}
-.node b{display:block;font-size:clamp(22px,2.4vw,36px);color:var(--cy)}
-.node span{color:#c9d0e0;font-size:clamp(15px,1.4vw,21px)}
-.live{display:inline-flex;align-items:center;gap:14px;font-weight:700;font-size:clamp(22px,2.4vw,36px);color:var(--hot)}
-.live::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--hot);box-shadow:0 0 30px var(--hot);animation:pulse 1.2s infinite}
+/* ---------- Scene 3 ---------- */
+.year{font:800 clamp(110px,17vw,300px)/.9 Sora,sans-serif;letter-spacing:-.06em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 10px 80px rgba(0,0,0,.6)}
+/* ---------- Go ---------- */
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5vw;align-items:center}
+#go-canvas{width:min(62vh,40vw);aspect-ratio:1;justify-self:center;border-radius:12px;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+/* ---------- Stolper ---------- */
+.sent{font-size:clamp(34px,4vw,76px);font-weight:600;line-height:1.15}
+.sent em{font-style:normal;color:var(--cy);border-bottom:5px solid var(--cy)}
+.bars{display:grid;gap:1.6vh;margin-top:6vh;max-width:1200px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:1.4vw;align-items:center;font-size:clamp(22px,2.1vw,40px)}
+.bar .t{height:clamp(26px,3.2vh,40px);border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar .t i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--vi),var(--cy));transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.bar .p{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+/* ---------- Elgen ---------- */
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4vw;margin-top:4vh}
+.tri figure{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:#141a2a}
+.tri figure img,.tri figure video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tri figcaption{position:absolute;left:18px;bottom:12px;z-index:2;font-weight:800;font-size:clamp(26px,2.6vw,48px);text-shadow:0 2px 16px #000}
+.f2015{filter:blur(10px) saturate(2.6) hue-rotate(50deg) contrast(1.5);transform:scale(1.1)}
+.f2022{filter:blur(2.4px) saturate(1.2)}
+/* ---------- Quiz ---------- */
+.quiz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw;margin-top:4vh}
+.q{position:relative;aspect-ratio:4/5;max-height:62vh;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#1b2238,#120d22);box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.q img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.q .num{position:absolute;left:18px;top:14px;font:800 clamp(30px,3vw,56px)/1 Sora;text-shadow:0 2px 14px #000}
+.q .tag{position:absolute;left:0;right:0;bottom:0;padding:2vh 1vw;text-align:center;font:800 clamp(20px,1.9vw,36px)/1.1 Sora;letter-spacing:.02em;transform:translateY(105%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.q .tag.shown{transform:none}
+.tag.ai{background:linear-gradient(0deg,rgba(166,107,255,.96),rgba(166,107,255,.7))}.tag.real{background:linear-gradient(0deg,rgba(43,212,125,.96),rgba(43,212,125,.7))}
+/* ---------- Prosjekter ---------- */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6vw;margin-top:3.5vh}
+.site{border-radius:14px;overflow:hidden;background:#10141f;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.site .chrome{display:flex;gap:8px;align-items:center;padding:9px 14px;background:#1b2130;font:clamp(14px,1vw,19px) JetBrains Mono,monospace;color:#aab3c7}
+.site .chrome i{width:11px;height:11px;border-radius:50%;background:#394259}.site .chrome i:first-child{background:#ff5f57}.site .chrome i:nth-child(2){background:#febc2e}.site .chrome i:nth-child(3){background:#28c840}
+.site .chrome em{font-style:normal;margin-left:8px}
+.site .view{position:relative;aspect-ratio:16/7;background:linear-gradient(135deg,#1c2a48,#2a1c48);display:grid;place-items:center;font-size:clamp(22px,2vw,38px);font-weight:600;color:#d8def0}
+.site .view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.duo .site .view{aspect-ratio:16/9}
+/* ---------- Agent live ---------- */
+.live{display:inline-flex;align-items:center;gap:14px;font:700 clamp(18px,1.5vw,28px)/1 JetBrains Mono,monospace;color:var(--hot);letter-spacing:.06em}
+.live::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--hot);box-shadow:0 0 30px var(--hot);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.35}}
-.task{margin-top:4vh;font-size:clamp(28px,3.6vw,56px);font-weight:500;line-height:1.2;padding:24px 28px;border-radius:16px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.25);outline:none}
-.clock{font:700 clamp(60px,10vw,150px)/1 JetBrains Mono,monospace;color:var(--cy);margin-top:4vh;font-variant-numeric:tabular-nums}
+.mission{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2vw;align-items:end;margin-top:3vh}
+#mission-input{width:100%;padding:18px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);font-size:clamp(22px,2vw,38px);font-weight:500}
+#mission-input:focus{outline:3px solid var(--cy)}
+#mission-timer{font:700 clamp(54px,6vw,110px)/1 JetBrains Mono,monospace;color:var(--cy);font-variant-numeric:tabular-nums;min-width:4.4em;text-align:right}
+.btns{display:flex;gap:14px;margin-top:2vh;flex-wrap:wrap}
+.btn{min-height:56px;padding:12px 26px;border-radius:12px;border:1px solid rgba(62,230,255,.5);background:rgba(62,230,255,.12);cursor:pointer;font-weight:600;font-size:clamp(16px,1.2vw,22px)}
+.btn:hover{background:rgba(62,230,255,.22)}.btn:focus-visible{outline:3px solid var(--cy)}
+.btn.ghost{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.05)}
+#nova-mission-output{margin-top:2.4vh;height:38vh;overflow:auto;padding:22px 26px;border-radius:14px;background:#03050a;border:1px solid rgba(62,230,255,.25);font:clamp(16px,1.25vw,24px)/1.5 JetBrains Mono,monospace;color:#cfe9ef;white-space:pre-wrap}
+#nova-mission-output .dim{color:#6f7a90}#nova-mission-output .ok{color:var(--ok)}#nova-mission-output .cy{color:var(--cy)}#nova-mission-output .err{color:var(--hot)}
+/* ---------- Finale / portretter ---------- */
+#portrait-overlay{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(3,5,10,.72);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .6s}
+#portrait-overlay.open{opacity:1;pointer-events:auto}
+.portraits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2vw;width:min(1600px,90vw)}
+.portrait{border-radius:16px;overflow:hidden;background:#151b2c;box-shadow:0 24px 60px rgba(0,0,0,.6);transform:translateY(30px);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s}
+#portrait-overlay.open .portrait{transform:none;opacity:1}
+#portrait-overlay.open .portrait:nth-child(2){transition-delay:.12s}#portrait-overlay.open .portrait:nth-child(3){transition-delay:.24s}#portrait-overlay.open .portrait:nth-child(4){transition-delay:.36s}#portrait-overlay.open .portrait:nth-child(5){transition-delay:.48s}
+.portrait div{aspect-ratio:4/5;background:linear-gradient(160deg,#22304f,#170f2b);position:relative}
+.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.portrait p{padding:12px 14px;font:700 clamp(15px,1.1vw,21px)/1.2 JetBrains Mono,monospace;color:var(--cy);text-align:center}
+/* ---------- Live fra salen ---------- */
+.idea-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.2vw;margin-top:3vh}
+#idea-input{width:100%;padding:20px 24px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);font-size:clamp(24px,2.4vw,46px);font-weight:500}
+#idea-input:focus{outline:3px solid var(--cy)}
+.gen-box{position:relative;margin-top:3vh;aspect-ratio:16/7;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#10243a,#05060b 70%);border:1px solid rgba(62,230,255,.22);display:grid;place-items:center}
+.gen-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}
+.gen-box video.shown{opacity:1}
+#gen-status{position:relative;z-index:2;text-align:center;font-size:clamp(22px,2vw,38px);font-weight:600;padding:0 4vw}
+.gen-prog{position:absolute;left:0;bottom:0;height:5px;width:0;background:linear-gradient(90deg,var(--vi),var(--cy));transition:width .25s linear;z-index:2}
 
-/* Finale */
-.glow{color:#fff;text-shadow:0 0 40px rgba(62,230,255,.6)}
-.idea{width:100%;margin-top:4vh;font:500 clamp(26px,3.4vw,52px) Sora,sans-serif;padding:20px 26px;border-radius:16px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);color:#fff}
-.idea:focus{outline:3px solid var(--cy)}
+/* ---------- Nova PiP ---------- */
+#nova-pip{position:fixed;right:2.2vw;top:3vh;width:clamp(220px,17vw,340px);aspect-ratio:4/5;z-index:40;border-radius:22px;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 35%,#1d2a52,#090b16 70%);
+  box-shadow:0 0 0 2px rgba(62,230,255,.55),0 0 34px rgba(62,230,255,.35),0 0 90px rgba(166,107,255,.25),0 30px 70px rgba(0,0,0,.6);
+  transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .4s,opacity .6s,width .9s cubic-bezier(.2,.8,.2,1),right .9s cubic-bezier(.2,.8,.2,1),top .9s cubic-bezier(.2,.8,.2,1)}
+#nova-pip.hidden{opacity:0;transform:translateY(-20px) scale(.92);pointer-events:none}
+#nova-pip::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(62,230,255,.6),transparent 30%,transparent 70%,rgba(166,107,255,.7));mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px}
+#nova-pip video,#nova-pip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+#nova-pip .orb{position:absolute;inset:0;display:grid;place-items:center;font:800 64px/1 Sora;color:var(--cy);text-shadow:0 0 40px var(--cy)}
+.pip-badge{position:absolute;left:12px;top:12px;z-index:4;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(5,6,11,.72);backdrop-filter:blur(8px);font:700 13px/1 JetBrains Mono,monospace;letter-spacing:.08em}
+.pip-badge b{color:var(--cy)}.pip-badge i{font-style:normal;background:var(--hot);color:#fff;padding:3px 6px;border-radius:5px}
+#nova-caption{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;padding:8px 12px;border-radius:10px;background:rgba(5,6,11,.78);font-size:15px;line-height:1.35;max-height:40%;overflow:hidden;display:none}
+#nova-caption.on{display:block}
+#nova-pip.listening{box-shadow:0 0 0 3px var(--hot),0 0 40px rgba(255,59,92,.65),0 0 110px rgba(255,59,92,.35),0 30px 70px rgba(0,0,0,.6)}
+#nova-pip.speaking{transform:scale(1.04);box-shadow:0 0 0 3px var(--cy),0 0 60px rgba(62,230,255,.75),0 0 140px rgba(62,230,255,.4),0 30px 70px rgba(0,0,0,.6)}
+#nova-pip.finale-breakout{width:min(62vw,110vh);aspect-ratio:16/9;right:19vw;top:9vh;transform:none;z-index:60}
+#nova-pip.finale-breakout video,#nova-pip.finale-breakout img{object-position:50% 30%}
+#nova-pip.finale-breakout #nova-caption{display:block;font-size:clamp(20px,1.8vw,34px);padding:16px 22px;max-height:none;text-align:center}
+#nova-pip.finale-breakout .pip-badge{font-size:16px}
 
-/* UI */
-#prog{position:fixed;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--vi),var(--cy));z-index:20;transition:width .6s ease;opacity:.7}
-#hint{position:fixed;right:18px;bottom:14px;z-index:21;font:13px JetBrains Mono,monospace;color:#555d70;transition:opacity 1s}
-#fs{position:fixed;right:18px;top:14px;z-index:21;background:rgba(255,255,255,.08);color:#9aa3b5;border:1px solid #333;border-radius:8px;padding:10px 14px;font:13px JetBrains Mono,monospace;cursor:pointer;min-height:44px}
-body.fsmode #fs,body.fsmode #hint{opacity:0}
-@media(max-width:700px){.grid,.quiz,.tri,.flow,.duo,.tl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.win{left:4vw}}
-@media(prefers-reduced-motion:reduce){.on .kb{animation:none}*{transition-duration:.01s!important}}
+/* ---------- Dock / HUD ---------- */
+#cohost-dock{position:fixed;left:18px;bottom:16px;z-index:50;display:flex;gap:10px;align-items:center;opacity:.85;transition:opacity .4s}
+#cohost-dock:hover{opacity:1}
+.dock-btn{min-width:48px;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,22,.78);backdrop-filter:blur(8px);cursor:pointer;font:600 15px/1 Sora;display:inline-flex;align-items:center;gap:8px}
+.dock-btn:focus-visible{outline:3px solid var(--cy)}
+#ptt-btn.on{border-color:var(--hot);background:rgba(255,59,92,.25)}
+#ptt-btn .dot{width:10px;height:10px;border-radius:50%;background:#556}
+#ptt-btn.ready .dot{background:var(--ok)}#ptt-btn.on .dot{background:var(--hot)}
+#music-pill{padding:10px 14px;border-radius:12px;background:rgba(10,12,22,.78);border:1px solid rgba(255,255,255,.14);font:13px/1.2 JetBrains Mono,monospace;color:var(--dim);white-space:nowrap}
+#music-pill.playing{color:var(--cy);border-color:rgba(62,230,255,.45)}
+body.pip-on .scene:not(.dos):not(.w31){padding-right:calc(clamp(220px,17vw,340px) + 3vw)}
+body.pip-on .scene .wrap{width:min(1560px,calc(100% - 5vw));margin-left:5vw}
+#hud{position:fixed;right:20px;bottom:16px;z-index:50;font:700 15px/1 JetBrains Mono,monospace;color:#6c7488}
+#progress-bar{position:fixed;left:0;bottom:0;height:3px;width:0;z-index:51;background:linear-gradient(90deg,var(--vi),var(--cy));transition:width .7s ease}
+.retro #hud,.retro #progress-bar{opacity:0}
+#toast{position:fixed;left:50%;top:3vh;translate:-50% 0;z-index:70;padding:12px 20px;border-radius:12px;background:rgba(10,12,22,.9);border:1px solid rgba(62,230,255,.4);font-size:17px;opacity:0;transition:opacity .4s;pointer-events:none}
+#toast.on{opacity:1}
+
+/* ---------- Innstillinger ---------- */
+#settings-modal{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+#settings-modal.open{display:grid}
+.modal{width:min(640px,92vw);padding:30px;border-radius:20px;background:#0c0f1c;border:1px solid rgba(62,230,255,.3);box-shadow:0 30px 90px rgba(0,0,0,.7);font-size:17px}
+.modal h3{font-size:28px;margin-bottom:6px}
+.modal p{color:var(--dim);margin-bottom:16px;font-size:15px}
+.modal label{display:block;font-weight:600;margin:14px 0 6px}
+.modal input{width:100%;padding:14px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#05070e;font:16px JetBrains Mono,monospace}
+.modal input:focus{outline:3px solid var(--cy)}
+.modal .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+#rt-status{margin-top:14px;font:14px JetBrains Mono,monospace;color:var(--dim)}
+#rt-status.ok{color:var(--ok)}#rt-status.err{color:var(--hot)}
+.keys{margin-top:18px;font:13px/1.7 JetBrains Mono,monospace;color:#7d869b}
+.keys kbd{padding:1px 6px;border-radius:5px;border:1px solid #39415a;color:#cfd5e4}
+
+@media (prefers-reduced-motion:reduce){.active .zoom{animation:none}*{transition-duration:.01s!important}}
+@media (max-width:760px){.c3,.c4,.c5,.tri,.quiz,.grid2,.portraits,.split,.mission,.idea-row{grid-template-columns:minmax(0,1fr)}#go-canvas{width:70vw}}
 </style>
 </head>
-<body>
+<body class="retro">
 
-<!-- 0 · OPPSTART -->
-<section class="slide dos crt" data-steps="2" data-era="1992">
+<main id="stage" aria-live="polite">
+
+<!-- 1 · Oppstart -->
+<section class="scene dos scan" data-scene="1" data-steps="1">
   <pre id="boot"></pre>
 </section>
 
-<!-- 1 · SKRIVEBORD -->
-<section class="slide w31" data-steps="1" data-era="1993">
-  <div class="win">
-    <div class="tb"><i></i><span>Programbehandling</span><i></i></div>
-    <div class="menu"><u>F</u>il <u>A</u>lternativer <u>V</u>indu <u>H</u>jelp</div>
-    <div class="icons">
-      <div class="ico"><svg viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="20" fill="#ff0" stroke="#000"/><rect x="3" y="4" width="11" height="4" fill="#ff0" stroke="#000"/></svg><span>Filbehandling</span></div>
-      <div class="ico"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="17" fill="#808080" stroke="#000"/><rect x="6" y="7" width="20" height="13" fill="#00a"/><rect x="10" y="23" width="12" height="4" fill="#c0c0c0" stroke="#000"/></svg><span>Kontrollpanel</span></div>
-      <div class="ico"><svg viewBox="0 0 32 32"><rect x="6" y="3" width="15" height="21" rx="2" fill="#fff" stroke="#000"/><rect x="11" y="8" width="15" height="21" rx="2" fill="#fff" stroke="#000"/><path d="M18 14l3 4-3 4-3-4z" fill="#d00"/></svg><span>Kabal</span></div>
-      <div class="ico" id="aiexe"><svg viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="24" fill="#c0c0c0" stroke="#000"/><rect x="5" y="4" width="22" height="5" fill="#000080"/><text x="16" y="23" font-size="10" text-anchor="middle" font-family="monospace" font-weight="700">AI</text></svg><span>AI.EXE</span></div>
+<!-- 2 · Windows 3.11 -->
+<section class="scene w31" data-scene="2" data-steps="1">
+  <div class="w-win">
+    <div class="w-title"><i></i><span>Programbehandling</span><i></i></div>
+    <div class="w-menu"><span><u>F</u>il</span><span><u>A</u>lternativer</span><span><u>V</u>indu</span><span><u>H</u>jelp</span></div>
+    <div class="w-icons">
+      <div class="w-ico"><svg viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="19" fill="#ffd400" stroke="#000"/><rect x="3" y="4" width="11" height="5" fill="#ffd400" stroke="#000"/></svg><span>Filbehandling</span></div>
+      <div class="w-ico"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="17" fill="#808080" stroke="#000"/><rect x="6" y="7" width="20" height="13" fill="#0000aa"/><rect x="10" y="23" width="12" height="4" fill="#c0c0c0" stroke="#000"/></svg><span>Kontrollpanel</span></div>
+      <div class="w-ico"><svg viewBox="0 0 32 32"><rect x="5" y="3" width="15" height="21" rx="2" fill="#fff" stroke="#000"/><rect x="11" y="8" width="15" height="21" rx="2" fill="#fff" stroke="#000"/><path d="M18.5 13l3 4.5-3 4.5-3-4.5z" fill="#d00"/></svg><span>Kabal</span></div>
+      <div class="w-ico" id="ai-exe"><svg viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="24" fill="#c0c0c0" stroke="#000"/><rect x="5" y="4" width="22" height="5" fill="#000080"/><text x="16" y="23" font-size="10" text-anchor="middle" font-family="monospace" font-weight="700">AI</text></svg><span>AI.EXE</span></div>
     </div>
   </div>
-  <div class="err" id="err">
-    <div class="tb"><i></i><span>AI.EXE</span><i></i></div>
-    <div class="body"><div class="stop">!</div><div>Bad command or file name.<br><small>Prøv igjen om ca. 30 år.</small></div></div>
-    <button class="btn" type="button">OK</button>
+  <div class="w-err step" data-step="1" role="alertdialog" aria-label="Feil">
+    <div class="w-title"><i></i><span>AI.EXE</span><i></i></div>
+    <div class="body"><div class="w-stop">!</div><div>Bad command or file name.<br><small>Prøv igjen om ca. 30 år.</small></div></div>
+    <button class="w-btn" type="button" data-action="next">OK</button>
   </div>
 </section>
 
-<!-- 2 · MONTASJE 1992 → 2016 -->
-<section class="slide" data-steps="4" data-era="1992–2016">
-  <div class="bg kb" style="background-image:url(bilder/1-gutterom-1992.png),linear-gradient(160deg,#1b1a12,#000)"></div>
-  <div class="gen" data-s="2" style="background-image:url(bilder/2-modem-1998.png),linear-gradient(160deg,#0d1830,#000)"></div>
-  <video class="clip" src="video/v1-oppstart.mp4" autoplay muted playsinline></video>
-  <div class="shade" style="z-index:1"></div>
+<!-- 3 · 1992 → 2016 -->
+<section class="scene" data-scene="3" data-steps="3">
+  <video class="media-bg zoom" src="media/V1.mp4" poster="media/B1.jpg" muted playsinline preload="auto"></video>
+  <div class="shade"></div>
   <div class="wrap bottom">
     <div class="year" id="year">1992</div>
-    <div class="facts">
-      <div class="fact" data-s="1"><span class="a">4 MB RAM</span><span class="arr">→</span><b>64 GB i en vanlig laptop</b></div>
-      <div class="fact" data-s="2"><span class="a">14 400 bit/s modem</span><span class="arr">→</span><b>1 000 000 000 bit/s fiber</b></div>
-      <div class="fact" data-s="3"><span class="a">1,44 MB diskett</span><span class="arr">→</span><b>1 TB i lomma</b></div>
+    <div class="cards c3">
+      <div class="card step" data-step="1"><b>MINNE</b><strong>4 MB → 64 GB</strong><span>16 000 ganger mer i en vanlig laptop</span></div>
+      <div class="card step" data-step="2"><b>HASTIGHET</b><strong>14 400 bit/s → 1 Gbit/s</strong><span>Fra modemsang til fiber</span></div>
+      <div class="card step" data-step="3"><b>LAGRING</b><strong>1,44 MB → 1 TB</strong><span>Fra diskett til lomma</span></div>
     </div>
   </div>
 </section>
 
-<!-- 3 · GO 2016 -->
-<section class="slide go" data-steps="1" data-era="2016">
-  <div class="wrap" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw;align-items:center">
+<!-- 4 · Den spede begynnelsen -->
+<section class="scene" data-scene="4" data-steps="3" style="background:radial-gradient(circle at 15% 10%,#16203f,#05060b 60%)">
+  <div class="wrap">
+    <p class="kicker">FØR DET LØSNET</p>
+    <h2>Den spede begynnelsen</h2>
+    <div class="cards c3">
+      <div class="card step" data-step="1"><b>1950</b><strong>Turing-testen</strong><span>«Kan en maskin tenke?» Alan Turing foreslår en test: klarer den å lure oss i en samtale?</span></div>
+      <div class="card step" data-step="2"><b>1997</b><strong>Deep Blue</strong><span>IBM-maskinen slår verdensmester Kasparov i sjakk – med ren regnekraft.</span></div>
+      <div class="card step" data-step="3"><b>2011–2015</b><strong>AI som snubler</strong><span>Talehjelpere som misforstår alt, og bildegjenkjenning som tar en muffins for en chihuahua.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Go -->
+<section class="scene" data-scene="5" data-steps="1" style="background:radial-gradient(circle at 80% 50%,#2a1d0b,#05060b 60%)">
+  <div class="wrap split">
     <div>
-      <p class="lead">2016</p>
+      <p class="kicker">MARS 2016 · TREKK 37</p>
       <h2>En maskin slår verdensmesteren i Go.</h2>
-      <p class="lead" data-s="1" style="margin-top:3vh">Et spill med flere mulige stillinger enn det finnes atomer i universet. Ingen hadde lært den å vinne – den lærte seg det selv.</p>
+      <p class="lead step" data-step="1" style="margin-top:3vh">Flere mulige stillinger enn atomer i universet. Trekk 37 så ut som en feil – til eksperter innså at ingen menneske ville funnet det. Den hadde lært seg å spille selv.</p>
     </div>
-    <svg id="goboard" viewBox="0 0 400 400" aria-label="Go-brett"></svg>
+    <canvas id="go-canvas" width="900" height="900" aria-label="Go-brett"></canvas>
   </div>
 </section>
 
-<!-- 4 · HVA ER AI -->
-<section class="slide" data-steps="3" data-era="Hva er AI?">
-  <div class="bg kb" style="background-image:url(bilder/3-ai-hjernen.png),radial-gradient(circle at 50% 40%,#1a1240,#000 70%);opacity:.55"></div>
-  <canvas class="net" id="net"></canvas>
-  <video class="clip" src="video/v2-ai-hjernen.mp4" autoplay muted playsinline loop style="opacity:.6"></video>
-  <div class="wrap" style="z-index:3">
-    <h1 class="glow">Hva er AI?</h1>
-    <div class="steps">
-      <div data-s="1">Den har <b>lest nesten alt</b> mennesker har skrevet.</div>
-      <div data-s="2">Den gjør én ting: <b>gjetter neste ord</b>. Igjen og igjen.</div>
-      <div data-s="3">Når gjettingen blir god nok, <b>ligner den forståelse</b>.</div>
-    </div>
-  </div>
-</section>
-
-<!-- 5 · GJETT NESTE ORD -->
-<section class="slide" data-steps="1" data-era="Hva er AI?" style="background:radial-gradient(circle at 20% 20%,#151a35,#05060b 60%)">
-  <div class="wrap">
-    <p class="lead">Gjett neste ord</p>
-    <p class="sent" style="margin-top:2vh">«Etter tre øl på hytta begynner vi alltid å <em>…</em>»</p>
-    <div class="bars" id="bars" data-s="1"></div>
-  </div>
-</section>
-
-<!-- 6 · EKSPLOSJONEN -->
-<section class="slide" data-steps="5" data-era="2022–2026" style="background:radial-gradient(circle at 80% 0%,#2a1450,#05060b 60%)">
-  <div class="wrap">
-    <h2>Så eksploderte det.</h2>
-    <div class="tl">
-      <div data-s="1"><b>2022</b><span>ChatGPT: 100 millioner brukere på to måneder</span></div>
-      <div data-s="2"><b>2023</b><span>AI lager bilder du ikke skiller fra foto</span></div>
-      <div data-s="3"><b>2024</b><span>AI lager video med lyd</span></div>
-      <div data-s="4"><b>2025</b><span>AI-agenter gjør jobben selv</span></div>
-      <div data-s="5"><b>2026</b><span>Én person bygger det et helt team gjorde</span></div>
+<!-- 6 · Hva er AI -->
+<section class="scene" data-scene="6" data-steps="3">
+  <video class="media-bg zoom" src="media/V2.mp4" poster="media/B3.jpg" muted playsinline loop preload="auto"></video>
+  <div class="shade"></div>
+  <div class="wrap bottom">
+    <h1 class="glow">Hva er egentlig AI?</h1>
+    <div class="cards c3">
+      <div class="card step" data-step="1"><b>1. LESER NESTEN ALT</b><span>Bøker, nettet, kode, samtaler – mer enn et menneske rekker på tusen liv.</span></div>
+      <div class="card step" data-step="2"><b>2. GJETTER NESTE ORD</b><span>Igjen og igjen, milliarder av ganger, og blir litt bedre hver gang.</span></div>
+      <div class="card step" data-step="3"><b>3. LIGNER FORSTÅELSE</b><span>Når gjettingen blir god nok, kan den forklare, skrive, kode – og prate med deg.</span></div>
     </div>
   </div>
 </section>
 
-<!-- 7 · SAMME MOTIV -->
-<section class="slide" data-steps="3" data-era="2022–2026">
+<!-- 7 · Gjett neste ord -->
+<section class="scene" data-scene="7" data-steps="1" style="background:radial-gradient(circle at 20% 20%,#151a35,#05060b 60%)">
   <div class="wrap">
-    <p class="lead">Samme beskjed: «En elg på ski over Bergen i solnedgang»</p>
+    <p class="kicker">GJETT NESTE ORD</p>
+    <p class="sent">«Etter tre øl på hytta begynner vi alltid å <em>…</em>»</p>
+    <div class="bars" id="bars"></div>
+  </div>
+</section>
+
+<!-- 8 · Eksplosjonen -->
+<section class="scene" data-scene="8" data-steps="5" style="background:radial-gradient(circle at 85% 0%,#2c1454,#05060b 60%)">
+  <div class="wrap">
+    <p class="kicker">2022 →</p>
+    <h2>Eksplosjonen</h2>
+    <div class="cards c5">
+      <div class="card step" data-step="1"><b>2022</b><strong>ChatGPT</strong><span>100 millioner brukere på to måneder</span></div>
+      <div class="card step" data-step="2"><b>2023</b><strong>Bilder</strong><span>Du ser ikke forskjell på AI og foto</span></div>
+      <div class="card step" data-step="3"><b>2024</b><strong>Video</strong><span>Film med lyd fra én setning</span></div>
+      <div class="card step" data-step="4"><b>2025</b><strong>Agenter</strong><span>AI som gjør jobben selv</span></div>
+      <div class="card step" data-step="5"><b>2026+</b><strong>Én person</strong><span>bygger det et helt team gjorde</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · Elgen -->
+<section class="scene" data-scene="9" data-steps="3">
+  <div class="wrap">
+    <p class="kicker">SAMME BESKJED TIL MASKINEN</p>
+    <h2>«En elg på ski over Bergen i solnedgang»</h2>
     <div class="tri">
-      <figure class="y15" data-s="1" style="background-image:url(bilder/4-elg-bergen.png)"><div></div><figcaption>2015</figcaption></figure>
-      <figure class="y22" data-s="2" style="background-image:url(bilder/4-elg-bergen.png)"><div></div><figcaption>2022</figcaption></figure>
-      <figure data-s="3" style="background-image:url(bilder/4-elg-bergen.png)"><div></div><figcaption>2026</figcaption><video class="clip" src="video/v3-elg.mp4" autoplay muted playsinline loop></video></figure>
+      <figure class="step" data-step="1"><img class="f2015" src="media/B4.jpg" alt=""><figcaption>2015</figcaption></figure>
+      <figure class="step" data-step="2"><img class="f2022" src="media/B4.jpg" alt=""><figcaption>2022</figcaption></figure>
+      <figure class="step" data-step="3"><video src="media/V3.mp4" poster="media/B4.jpg" muted playsinline loop preload="auto"></video><figcaption>2026</figcaption></figure>
     </div>
   </div>
 </section>
 
-<!-- 8 · AI ELLER EKTE -->
-<section class="slide" data-steps="0" data-era="2022–2026" style="background:#07080f">
+<!-- 10 · AI eller ekte -->
+<section class="scene" data-scene="10" data-steps="3" style="background:#07080f">
   <div class="wrap">
-    <h2>AI eller ekte?</h2>
-    <p class="lead">Trykk på et bilde for å se svaret.</p>
+    <p class="kicker">STEM MED HÅNDA</p>
+    <h2>AI eller ekte foto?</h2>
     <div class="quiz">
-      <div class="card" style="background-image:url(bilder/quiz-1.jpg)"><div class="lab ai">AI</div></div>
-      <div class="card" style="background-image:url(bilder/quiz-2.jpg)"><div class="lab real">Ekte</div></div>
-      <div class="card" style="background-image:url(bilder/quiz-3.jpg)"><div class="lab ai">AI</div></div>
+      <div class="q"><img src="media/Q1.jpg" alt=""><span class="num">1</span><div class="tag ai step" data-step="1">GENERERT AV AI</div></div>
+      <div class="q"><img src="media/Q2.jpg" alt=""><span class="num">2</span><div class="tag real step" data-step="2">EKTE FOTO</div></div>
+      <div class="q"><img src="media/Q3.jpg" alt=""><span class="num">3</span><div class="tag ai step" data-step="3">GENERERT AV AI</div></div>
     </div>
   </div>
 </section>
 
-<!-- 9 · DETTE HAR JEG BYGD -->
-<section class="slide" data-steps="4" data-era="Mine prosjekter" style="background:radial-gradient(circle at 50% 120%,#1a2a55,#05060b 60%)">
+<!-- 11 · Dette har jeg bygd -->
+<section class="scene" data-scene="11" data-steps="4" style="background:radial-gradient(circle at 50% 120%,#1a2a55,#05060b 60%)">
   <div class="wrap">
-    <h2>Dette har jeg bygd. Med AI.</h2>
-    <div class="grid">
-      <div class="site" data-s="1"><div class="bar2"><i></i><i></i><i></i>kurtsandnes.no</div><div class="shot" style="background-image:url(prosjekter/kurtsandnes.png)"><video class="clip" src="video/kurtsandnes.mp4" autoplay muted playsinline loop></video></div></div>
-      <div class="site" data-s="2"><div class="bar2"><i></i><i></i><i></i>workinnrental.no</div><div class="shot" style="background-image:url(prosjekter/workinnrental.png)"><video class="clip" src="video/workinnrental.mp4" autoplay muted playsinline loop></video></div></div>
-      <div class="site" data-s="3"><div class="bar2"><i></i><i></i><i></i>mypdf.store</div><div class="shot" style="background-image:url(prosjekter/mypdf.png)"><video class="clip" src="video/mypdf.mp4" autoplay muted playsinline loop></video></div></div>
-      <div class="site" data-s="4"><div class="bar2"><i></i><i></i><i></i>ProSale</div><div class="shot" style="background-image:url(prosjekter/prosale.png)"><video class="clip" src="video/prosale.mp4" autoplay muted playsinline loop></video></div></div>
+    <h2>Dette har jeg bygd</h2>
+    <div class="grid2">
+      <div class="site step" data-step="1"><div class="chrome"><i></i><i></i><i></i><em>kurtsandnes.no</em></div><div class="view">kurtsandnes.no<video src="media/P1.mp4" muted playsinline loop preload="metadata"></video></div></div>
+      <div class="site step" data-step="2"><div class="chrome"><i></i><i></i><i></i><em>workinnrental.no</em></div><div class="view">workinnrental.no<video src="media/P2.mp4" muted playsinline loop preload="metadata"></video></div></div>
+      <div class="site step" data-step="3"><div class="chrome"><i></i><i></i><i></i><em>mypdf.store</em></div><div class="view">mypdf.store<video src="media/P3.mp4" muted playsinline loop preload="metadata"></video></div></div>
+      <div class="site step" data-step="4"><div class="chrome"><i></i><i></i><i></i><em>ProSale</em></div><div class="view">ProSale<video src="media/P4.mp4" muted playsinline loop preload="metadata"></video></div></div>
     </div>
   </div>
 </section>
 
-<!-- 10 · BYGD I EMERGENT -->
-<section class="slide" data-steps="2" data-era="Mine prosjekter" style="background:radial-gradient(circle at 50% -20%,#2a1450,#05060b 60%)">
+<!-- 12 · To apper -->
+<section class="scene" data-scene="12" data-steps="2" style="background:radial-gradient(circle at 50% -20%,#2c1454,#05060b 60%)">
   <div class="wrap">
     <h2>Og to apper. Bygd ved å <span class="glow">snakke</span> med AI.</h2>
-    <div class="duo">
-      <div class="site" data-s="1"><div class="bar2"><i></i><i></i><i></i>Spinder · Emergent</div><div class="shot">Spinder<video class="clip" src="video/emergent-spinder.mp4" muted playsinline loop></video></div></div>
-      <div class="site" data-s="2"><div class="bar2"><i></i><i></i><i></i>PlanM8 · Emergent</div><div class="shot">PlanM8<video class="clip" src="video/emergent-planm8.mp4" muted playsinline loop></video></div></div>
+    <div class="grid2 duo">
+      <div class="site step" data-step="1"><div class="chrome"><i></i><i></i><i></i><em>SaleM8 (MaskinTinder)</em></div><div class="view">SaleM8<video src="media/E1.mp4" muted playsinline loop preload="metadata"></video></div></div>
+      <div class="site step" data-step="2"><div class="chrome"><i></i><i></i><i></i><em>PlanM8</em></div><div class="view">PlanM8<video src="media/E2.mp4" muted playsinline loop preload="metadata"></video></div></div>
     </div>
   </div>
 </section>
 
-<!-- 11 · AI-AGENTER -->
-<section class="slide" data-steps="4" data-era="AI-agenter">
-  <div class="bg kb" style="background-image:url(bilder/5-ai-agenter.png),radial-gradient(circle at 50% 50%,#0b2a3a,#000 70%);opacity:.6"></div>
-  <div class="shade" style="z-index:1"></div>
-  <div class="wrap" style="z-index:2">
+<!-- 13 · Agenter -->
+<section class="scene" data-scene="13" data-steps="4">
+  <img class="media-bg zoom" src="media/B5.jpg" alt="" style="opacity:.75">
+  <div class="shade"></div>
+  <div class="wrap bottom">
     <h1>AI som ikke bare svarer.<br><span class="glow">Den gjør.</span></h1>
-    <div class="flow">
-      <div class="node" data-s="1"><b>Oppdrag</b><span>«Fiks dette for meg»</span></div>
-      <div class="node" data-s="2"><b>Plan</b><span>Deler det opp i steg</span></div>
-      <div class="node" data-s="3"><b>Verktøy</b><span>Nettleser, kode, e-post, kalender</span></div>
-      <div class="node" data-s="4"><b>Ferdig</b><span>Leverer – uten at du løfter en finger</span></div>
+    <div class="cards c4">
+      <div class="card step" data-step="1"><b>1. OPPDRAG</b><span>«Fiks dette for meg.»</span></div>
+      <div class="card step" data-step="2"><b>2. PLAN</b><span>Deler oppgaven i steg.</span></div>
+      <div class="card step" data-step="3"><b>3. VERKTØY</b><span>Søker på nettet, leser, regner, skriver.</span></div>
+      <div class="card step" data-step="4"><b>4. FERDIG</b><span>Leverer resultatet – mens du ser på.</span></div>
     </div>
   </div>
 </section>
 
-<!-- 12 · HERMES LIVE -->
-<section class="slide" data-steps="1" data-era="AI-agenter" style="background:radial-gradient(circle at 50% 0%,#2b0b18,#05060b 60%)">
+<!-- 14 · Nova agent live -->
+<section class="scene" data-scene="14" data-steps="0" style="background:radial-gradient(circle at 50% 0%,#2b0b18,#05060b 60%)">
   <div class="wrap">
-    <span class="live">LIVE · Hermes Agent</span>
-    <div class="task" contenteditable="true" spellcheck="false">Finn et sted gjengen kan dra på tur i mars, og send forslaget i gruppechatten.</div>
-    <div class="clock" id="clock">00:00</div>
+    <span class="live">NOVA AGENT LIVE · EKTE NETTSØK</span>
+    <div class="mission">
+      <input id="mission-input" type="text" aria-label="Oppdrag" value="Finn de tre beste stedene å se nordlyset fra Tromsø i kveld, og sjekk skydekket.">
+      <div id="mission-timer">00.0 s</div>
+    </div>
+    <div class="btns">
+      <button class="btn" type="button" id="run-mission">Kjør oppdrag med Nova</button>
+      <button class="btn ghost" type="button" id="backup-mission">Lokal backup (B)</button>
+    </div>
+    <div id="nova-mission-output" aria-live="polite"><span class="dim">Venter på oppdrag …</span></div>
   </div>
 </section>
 
-<!-- 13 · FINALE -->
-<section class="slide" data-steps="2" data-era="Finale">
-  <div class="bg kb" style="background-image:url(bilder/6-nordlys-finale.png),linear-gradient(180deg,#04122a,#0a3b3a 60%,#000)"></div>
-  <video class="clip" src="video/v5-vennene.mp4" muted playsinline></video>
-  <div class="shade" style="z-index:1"></div>
-  <div class="wrap bottom" style="z-index:2">
-    <h1 class="glow">Det neste kapittelet<span class="cur"></span></h1>
-    <p class="lead" data-s="1" style="margin-top:2vh">…skriver vi sammen.</p>
-    <p class="lead" data-s="2" style="margin-top:1vh;color:var(--cy)">Hva skal AI lage nå? Rop det ut.</p>
+<!-- 15 · Neste kapittel -->
+<section class="scene" data-scene="15" data-steps="1">
+  <video class="media-bg zoom" id="finale-video" src="media/V5.mp4" poster="media/B6.jpg" muted playsinline preload="auto"></video>
+  <div class="shade"></div>
+  <div class="wrap bottom">
+    <h1 class="glow">Det neste kapittelet …</h1>
+    <p class="lead" style="margin-top:2vh">… skriver vi sammen.</p>
+  </div>
+  <div id="portrait-overlay" aria-hidden="true">
+    <div class="portraits">
+      <figure class="portrait"><div><img src="media/F1.jpg" alt=""></div><p>1996 · LAN</p></figure>
+      <figure class="portrait"><div><img src="media/F2.jpg" alt=""></div><p>2003 · MSN</p></figure>
+      <figure class="portrait"><div><img src="media/F3.jpg" alt=""></div><p>2009 · FACEBOOK</p></figure>
+      <figure class="portrait"><div><img src="media/F4.jpg" alt=""></div><p>2016 · SMARTTELEFON</p></figure>
+      <figure class="portrait"><div><img src="media/F5.jpg" alt=""></div><p>2026 · AI</p></figure>
+    </div>
   </div>
 </section>
 
-<!-- 14 · LIVE FRA SALEN -->
-<section class="slide" data-steps="0" data-era="Finale" style="background:radial-gradient(circle at 50% 120%,#0f3d4a,#05060b 60%)">
+<!-- 16 · Live fra salen -->
+<section class="scene" data-scene="16" data-steps="0" style="background:radial-gradient(circle at 50% 120%,#0f3d4a,#05060b 60%)">
   <div class="wrap">
-    <span class="live" style="color:var(--cy)">Lages akkurat nå</span>
-    <input class="idea" id="idea" placeholder="Skriv idéen her …" aria-label="Idé fra salen">
+    <span class="live" style="color:var(--cy)">LIVE FRA SALEN</span>
+    <h2 style="margin-top:2vh">Hva skal AI lage nå?</h2>
+    <div class="idea-row">
+      <input id="idea-input" type="text" placeholder="Rop det ut …" aria-label="Idé fra salen">
+      <button class="btn" type="button" id="gen-btn">Generer</button>
+    </div>
+    <div class="gen-box">
+      <video id="gen-video" src="media/V7_backup.mp4" muted playsinline loop preload="auto"></video>
+      <div id="gen-status" class="lead">Idéen deres blir til bilde og video her.</div>
+      <div class="gen-prog" id="gen-prog"></div>
+    </div>
   </div>
 </section>
 
-<!-- 15 · SLUTT -->
-<section class="slide dos crt" data-steps="1" data-era="Slutt">
-  <pre>C:\&gt; <span data-s="1" style="transform:none">denne presentasjonen ble planlagt, skrevet og kodet av en AI-agent.
+<!-- 17 · Slutt -->
+<section class="scene dos scan" data-scene="17" data-steps="1">
+  <pre><span class="hl">C:\&gt;</span> type kreditering.txt
 
-C:\&gt; exit</span><span class="cur"></span></pre>
+Denne presentasjonen ble planlagt, skrevet og kodet
+av en AI-agent. Bilder og video: generert av AI.
+Medprogramleder: Nova.
+
+<span class="step" data-step="1" style="transform:none"><span class="hl">C:\&gt;</span> exit</span><span class="cursor"></span></pre>
 </section>
 
-<div id="prog"></div>
-<button id="fs" type="button">Fullskjerm (F)</button>
-<div id="hint">→ / mellomrom: neste · ←: tilbake</div>
+</main>
+
+<!-- Nova -->
+<div id="nova-pip" class="hidden" role="button" tabindex="0" aria-label="Nova, medprogramleder">
+  <div class="orb">N</div>
+  <img id="nova-img" src="media/nova_avatar.jpg" alt="">
+  <video id="nova-video" src="media/nova_loop.mp4" muted playsinline loop autoplay preload="auto"></video>
+  <div class="pip-badge"><b>NOVA</b><span>·</span><i>LIVE</i></div>
+  <div id="nova-caption"></div>
+</div>
+<audio id="nova-audio" autoplay></audio>
+
+<div id="cohost-dock">
+  <button class="dock-btn" type="button" id="settings-btn" aria-label="Innstillinger">⚙️</button>
+  <button class="dock-btn" type="button" id="ptt-btn" aria-label="Hold for å snakke med Nova"><span class="dot"></span>Hold V · Snakk</button>
+  <div id="music-pill">♪ Musikk av</div>
+</div>
+<div id="hud">1 / 17</div>
+<div id="progress-bar"></div>
+<div id="toast"></div>
+
+<div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="set-title">
+  <div class="modal">
+    <h3 id="set-title">Koble til Nova</h3>
+    <p>Nøkkelen lagres bare i denne nettleseren (localStorage) og sendes kun til din egen server (<code>/session</code> og <code>/api/mission</code>).</p>
+    <label for="api-key">OpenAI API-nøkkel</label>
+    <input id="api-key" type="password" autocomplete="off" placeholder="sk-…">
+    <div class="row">
+      <button class="btn" type="button" id="connect-btn">Koble til</button>
+      <button class="btn ghost" type="button" id="disconnect-btn">Koble fra</button>
+      <button class="btn ghost" type="button" id="close-settings">Lukk</button>
+    </div>
+    <div id="rt-status">Ikke tilkoblet.</div>
+    <div class="keys"><kbd>→</kbd>/<kbd>Mellomrom</kbd> neste · <kbd>←</kbd> forrige · <kbd>F</kbd> fullskjerm · hold <kbd>V</kbd> snakk · <kbd>M</kbd> musikk · <kbd>N</kbd> Nova · <kbd>P</kbd> vennebilder · <kbd>B</kbd> backup</div>
+  </div>
+</div>
 
 <script>
 {
-const slides=[...document.querySelectorAll('.slide')];
-let cur=0, step=0;
-const prog=document.getElementById('prog');
+/* ================= Grunnmur ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const scenes=$$('.scene'); const TOTAL=scenes.length;
+let cur=1, step=0, novaOverride=null;
+const sceneEl=n=>scenes[n-1];
+const toastEl=$('#toast'); let toastT;
+function toast(t){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),2600)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* Oppstartstekst */
-const bootLines=["Minnetest: 4096K OK","","Starter DOS …","HIMEM er klar.","Lyddriver lastet: IRQ 5, DMA 1","",""];
-const boot=document.getElementById('boot');
-let bootDone=false, typed='';
-function runBoot(){
-  bootDone=false;typed='';boot.textContent='';boot.classList.remove('cur');
-  let i=0;const t=setInterval(()=>{
-    if(cur!==0){clearInterval(t);return}
-    if(i<bootLines.length){boot.textContent+=bootLines[i++]+"\n"}
-    else{clearInterval(t);boot.textContent+="C:\\> ";boot.classList.add('cur');bootDone=true}
-  },260);
+/* Tåler manglende mediefiler */
+$$('img').forEach(img=>img.addEventListener('error',()=>{img.style.visibility='hidden'}));
+$$('video').forEach(v=>v.addEventListener('error',()=>{v.dataset.missing='1'},true));
+function playVideo(v,restart=true){if(!v||v.dataset.missing)return;try{if(restart)v.currentTime=0}catch(e){}const p=v.play();if(p)p.catch(()=>{})}
+
+/* ================= Musikk ================= */
+const TRACKS={retro90s:'media/music_90s.mp3',synthwave:'media/music_synth.mp3',finale:'media/music_finale.mp3'};
+const NAMES={retro90s:'90-tall',synthwave:'Synthwave',finale:'Finale'};
+const players={};for(const k in TRACKS){const a=new Audio(TRACKS[k]);a.loop=true;a.volume=0;a.preload='auto';a.addEventListener('error',()=>{a.dataset.missing='1'});players[k]=a}
+let musicTrack=null, musicBase=.55, ducked=false, fadeRAF=null;
+const pill=$('#music-pill');
+function fadeMusicTo(target,ms=900){
+  const a=musicTrack&&players[musicTrack];if(!a)return;cancelAnimationFrame(fadeRAF);
+  const from=a.volume,t0=performance.now();
+  const tick=t=>{const k=Math.min(1,(t-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(target-from)*k));if(k<1)fadeRAF=requestAnimationFrame(tick)};
+  fadeRAF=requestAnimationFrame(tick);
 }
-function typeWin(){
-  const w="WIN";let k=0;const t=setInterval(()=>{boot.textContent+=w[k++];if(k>=w.length){clearInterval(t);setTimeout(()=>go(1),900)}},220);
+function updatePill(){
+  if(musicTrack){pill.textContent=`♪ ${NAMES[musicTrack]} · ${Math.round(musicBase*100)} %${ducked?' · dempet':''}`;pill.classList.add('playing')}
+  else{pill.textContent='♪ Musikk av';pill.classList.remove('playing')}
 }
-
-/* Årstall */
-let yearTimer=null;
-function runYear(){
-  const el=document.getElementById('year');let y=1992;el.textContent=y;clearInterval(yearTimer);
-  yearTimer=setInterval(()=>{if(y>=2016){clearInterval(yearTimer);return}el.textContent=++y},650);
+function trackForScene(n){return n<=5?'retro90s':n<=14?'synthwave':'finale'}
+function playMusic(track){
+  track=TRACKS[track]?track:trackForScene(cur);
+  if(players[track].dataset.missing){toast(`Fant ikke ${TRACKS[track]}`);return false}
+  if(musicTrack&&musicTrack!==track){const old=players[musicTrack];const v0=old.volume,t0=performance.now();
+    const f=t=>{const k=Math.min(1,(t-t0)/800);old.volume=v0*(1-k);if(k<1)requestAnimationFrame(f);else old.pause()};requestAnimationFrame(f)}
+  musicTrack=track;const a=players[track];a.volume=0;const p=a.play();if(p)p.catch(()=>toast('Nettleseren stoppet lyden – trykk en tast først'));
+  fadeMusicTo(ducked?Math.min(musicBase,.065):musicBase,1200);updatePill();return true;
 }
+function stopMusic(){if(!musicTrack)return;const a=players[musicTrack];const v0=a.volume,t0=performance.now();
+  const f=t=>{const k=Math.min(1,(t-t0)/900);a.volume=v0*(1-k);if(k<1)requestAnimationFrame(f);else a.pause()};requestAnimationFrame(f);musicTrack=null;updatePill()}
+function setVolume(pct){musicBase=Math.max(0,Math.min(1,pct/100));if(musicTrack)fadeMusicTo(ducked?Math.min(musicBase,.065):musicBase,500);updatePill()}
+let pttHeld=false, novaSpeaking=false;
+function refreshDuck(){const want=pttHeld||novaSpeaking;if(want===ducked)return;ducked=want;if(musicTrack)fadeMusicTo(ducked?Math.min(musicBase,.065):musicBase,ducked?250:1100);updatePill()}
 
-/* Go-brett */
-{
-  const s=document.getElementById('goboard');let h='<rect width="400" height="400" rx="10" fill="#d9a85b"/>';
-  for(let i=0;i<19;i++){const p=20+i*20;h+=`<line x1="20" y1="${p}" x2="380" y2="${p}" stroke="#3a2a10" stroke-width="1"/><line x1="${p}" y1="20" x2="${p}" y2="380" stroke="#3a2a10" stroke-width="1"/>`}
-  let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
-  for(let i=0;i<70;i++){const x=20+Math.floor(r()*19)*20,y=20+Math.floor(r()*19)*20;h+=`<circle cx="${x}" cy="${y}" r="9" fill="${i%2?'#f4f1ea':'#111'}" stroke="#000" stroke-opacity=".3"/>`}
-  s.innerHTML=h;
-}
+/* ================= Scene-spesifikt ================= */
+// 1 · Oppstart
+const boot=$('#boot');let bootReady=false,bootTimer=null;
+const BOOT=["AMIBIOS (C) 1992 American Megatrends Inc.","486DX2-66 CPU  ·  Minnetest: 4096 KB OK","","Starter DOS …","HIMEM is testing extended memory … done.","MOUSE DRIVER installert","SoundBlaster 16 · A220 I5 D1 H5 T6",""];
+function runBoot(){clearInterval(bootTimer);bootReady=false;boot.textContent='';boot.classList.remove('cursor');let i=0;
+  bootTimer=setInterval(()=>{if(cur!==1){clearInterval(bootTimer);return}
+    if(i<BOOT.length){boot.textContent+=BOOT[i++]+'\n'}else{clearInterval(bootTimer);boot.textContent+='C:\\> ';boot.classList.add('cursor');bootReady=true}},300)}
+function typeWin(){let k=0;const w='WIN';const t=setInterval(()=>{boot.textContent+=w[k++];if(k>=w.length){clearInterval(t);setTimeout(()=>{if(cur===1)goto(2)},800)}},230)}
+// 3 · Årstall
+let yearT=null;function runYear(){const el=$('#year');let y=1992;el.textContent=y;clearInterval(yearT);yearT=setInterval(()=>{if(y>=2016||cur!==3){clearInterval(yearT);return}el.textContent=++y},420)}
+// 5 · Go-brett
+function drawGo(){const c=$('#go-canvas'),x=c.getContext('2d'),S=c.width,m=46,g=(S-2*m)/18;
+  x.fillStyle='#dcae62';x.fillRect(0,0,S,S);x.strokeStyle='#3b2a10';x.lineWidth=2;
+  for(let i=0;i<19;i++){x.beginPath();x.moveTo(m,m+i*g);x.lineTo(S-m,m+i*g);x.stroke();x.beginPath();x.moveTo(m+i*g,m);x.lineTo(m+i*g,S-m);x.stroke()}
+  for(const [a,b] of [[3,3],[3,9],[3,15],[9,3],[9,9],[9,15],[15,3],[15,9],[15,15]]){x.fillStyle='#3b2a10';x.beginPath();x.arc(m+a*g,m+b*g,6,0,7);x.fill()}
+  let s=37;const r=()=>(s=(s*9301+49297)%233280)/233280;const used=new Set();
+  for(let i=0;i<64;i++){const a=Math.floor(r()*19),b=Math.floor(r()*19),k=a+','+b;if(used.has(k)||(a===4&&b===13))continue;used.add(k);
+    x.fillStyle=i%2?'#f3f0e8':'#101010';x.beginPath();x.arc(m+a*g,m+b*g,g*.46,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1.5;x.stroke()}
+  const X=m+4*g,Y=m+13*g;x.fillStyle='#101010';x.beginPath();x.arc(X,Y,g*.46,0,7);x.fill();
+  x.strokeStyle='#3ee6ff';x.lineWidth=6;x.shadowColor='#3ee6ff';x.shadowBlur=24;x.beginPath();x.arc(X,Y,g*.8,0,7);x.stroke();x.shadowBlur=0;
+  x.fillStyle='#3ee6ff';x.font='700 34px JetBrains Mono, monospace';x.fillText('37',X+g*.9,Y-g*.6)}
+drawGo();
+// 7 · Stolper
+const WORDS=[['synge',41],['diskutere',27],['mimre',18],['sove',9],['danse',5]];
+$('#bars').innerHTML=WORDS.map(([w,p])=>`<div class="bar"><span>${w}</span><span class="t"><i data-w="${p}"></i></span><span class="p">${p} %</span></div>`).join('');
+function setBars(on){$$('#bars i').forEach((i,k)=>{i.style.transitionDelay=on?(k*.12)+'s':'0s';i.style.width=on?(i.dataset.w*2.3)+'%':'0'})}
+// 15 · Portretter
+const overlay=$('#portrait-overlay');function togglePortraits(force){const o=force??!overlay.classList.contains('open');overlay.classList.toggle('open',o);overlay.setAttribute('aria-hidden',!o)}
 
-/* Nevralt nettverk */
-const cv=document.getElementById('net');const cx=cv.getContext('2d');let nodes=[],netOn=false;
-function sizeNet(){const d=devicePixelRatio||1;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;cx.setTransform(d,0,0,d,0,0);
-  const W=cv.clientWidth,H=cv.clientHeight,L=[5,8,8,6,3];nodes=[];
-  L.forEach((n,li)=>{for(let j=0;j<n;j++)nodes.push({x:W*.7+(li-2)*W*.07,y:H*.5+(j-(n-1)/2)*H*.075,l:li})});}
-function drawNet(t){
-  if(!netOn)return;const W=cv.clientWidth,H=cv.clientHeight;cx.clearRect(0,0,W,H);
-  for(const a of nodes)for(const b of nodes)if(b.l===a.l+1){
-    const k=(Math.sin(t/600+a.y*.02+b.y*.013)+1)/2;cx.strokeStyle=`rgba(${k>.5?'62,230,255':'166,107,255'},${.05+k*.25})`;cx.lineWidth=1;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}
-  for(const n of nodes){const k=(Math.sin(t/400+n.y*.05+n.l)+1)/2;cx.fillStyle=`rgba(62,230,255,${.4+k*.6})`;cx.shadowColor='#3ee6ff';cx.shadowBlur=18*k;cx.beginPath();cx.arc(n.x,n.y,5+k*3,0,7);cx.fill()}
-  cx.shadowBlur=0;requestAnimationFrame(drawNet);
-}
-const netRO=new ResizeObserver(sizeNet);netRO.observe(cv);
-
-/* Sannsynligheter */
-const words=[["synge",41],["diskutere",27],["mimre",18],["sove",9],["danse",5]];
-document.getElementById('bars').innerHTML=words.map(([w,p])=>`<div class="bar"><span>${w}</span><span class="t"><i data-w="${p}"></i></span><span class="p">${p} %</span></div>`).join('');
-function fillBars(on){document.querySelectorAll('#bars i').forEach(i=>i.style.width=on?(i.dataset.w*2.2)+'%':'0')}
-
-/* Klokke */
-let clockT=null;
-function runClock(on){clearInterval(clockT);const el=document.getElementById('clock');if(!on){el.textContent='00:00';return}
-  const t0=Date.now();clockT=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},250)}
-
-/* Video: skjul hvis fila mangler */
-document.querySelectorAll('video').forEach(v=>v.addEventListener('error',()=>v.classList.add('missing'),true));
-document.querySelectorAll('video source,video').forEach(v=>{v.onerror=()=>v.classList.add('missing')});
-
-/* Navigasjon */
+/* ================= Navigasjon ================= */
 function render(){
-  slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
-  const s=slides[cur];
-  s.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('vis',+e.dataset.s<=step));
-  prog.style.width=((cur+1)/slides.length*100)+'%';
-  if(cur===5)fillBars(step>=1);
-  if(cur===12)runClock(step>=1);
-  s.querySelectorAll('video').forEach(v=>{const vis=!v.closest('[data-s]')||v.closest('[data-s]').classList.contains('vis');if(vis&&!v.classList.contains('missing')){v.currentTime=0;v.play().catch(()=>{})}});
+  scenes.forEach((s,i)=>s.classList.toggle('active',i+1===cur));
+  const s=sceneEl(cur);
+  s.querySelectorAll('.step').forEach(e=>e.classList.toggle('shown',+e.dataset.step<=step));
+  $('#hud').textContent=`${cur} / ${TOTAL}`;
+  $('#progress-bar').style.width=(cur/TOTAL*100)+'%';
+  document.body.classList.toggle('retro',cur<=2||cur===17);
+  if(cur===7)setBars(step>=1);
+  s.querySelectorAll('.step video').forEach(v=>{if(v.closest('.step').classList.contains('shown')&&v.paused)playVideo(v)});
+  updatePip();
 }
-function go(n){
-  slides[cur].querySelectorAll('video').forEach(v=>v.pause());
-  cur=Math.max(0,Math.min(slides.length-1,n));step=0;
-  netOn=cur===4;if(netOn){sizeNet();requestAnimationFrame(drawNet)}
-  if(cur===0)runBoot();
-  if(cur===2)runYear();
-  if(cur===1)document.getElementById('err').classList.remove('vis');
-  render();
+function onEnter(){
+  const s=sceneEl(cur);
+  s.querySelectorAll('video').forEach(v=>{if(!v.closest('.step'))playVideo(v)});
+  if(cur===1)runBoot();
+  if(cur===3)runYear();
+  if(cur===15){const v=$('#finale-video');if(v.dataset.src6){v.src='media/V5.mp4';delete v.dataset.src6;delete v.dataset.missing;playVideo(v)}togglePortraits(false)}
+  if(cur!==17)leaveFinale();
+}
+function goto(n){
+  n=Math.max(1,Math.min(TOTAL,+n||1));
+  sceneEl(cur).querySelectorAll('video').forEach(v=>v.pause());
+  cur=n;step=0;onEnter();render();return cur;
 }
 function next(){
-  const max=+slides[cur].dataset.steps;
-  if(cur===0){if(!bootDone)return;if(step===0){step=1;typeWin();}return}
-  if(cur===1&&step===0){document.getElementById('err').classList.add('vis');step=1;return}
-  if(step<max){step++;render()}else go(cur+1);
+  const max=+sceneEl(cur).dataset.steps||0;
+  if(cur===1){if(!bootReady){return}if(step===0){step=1;typeWin()}return}
+  if(cur===15&&step===0){step=1;const v=$('#finale-video');v.dataset.src6='1';delete v.dataset.missing;v.src='media/V6.mp4';playVideo(v);render();return}
+  if(cur===17&&step===0){step=1;render();setTimeout(startFinale,900);return}
+  if(step<max){step++;render()}else if(cur<TOTAL)goto(cur+1);
 }
-function prev(){if(step>0){step--;render()}else go(cur-1)}
+function prev(){goto(cur-1)}
 
+/* ================= Nova: PiP ================= */
+const pip=$('#nova-pip'),novaVideo=$('#nova-video'),novaImg=$('#nova-img'),caption=$('#nova-caption');
+novaVideo.addEventListener('error',()=>{novaVideo.style.display='none'},true);
+novaImg.addEventListener('error',()=>{novaImg.style.display='none'});
+function updatePip(){const autoShow=cur>2;const show=novaOverride===null?autoShow:novaOverride;pip.classList.toggle('hidden',!show);document.body.classList.toggle('pip-on',show&&!pip.classList.contains('finale-breakout'))}
+function setCaption(t){caption.textContent=t;caption.classList.toggle('on',!!t)}
+let capTimer=null;function fadeCaption(ms=4000){clearTimeout(capTimer);capTimer=setTimeout(()=>{if(!novaSpeaking&&!pip.classList.contains('finale-breakout'))setCaption('')},ms)}
+function setSpeaking(on){if(on===novaSpeaking)return;novaSpeaking=on;pip.classList.toggle('speaking',on);refreshDuck();if(!on)fadeCaption()}
+pip.addEventListener('click',()=>{if(cur===17){startFinale();return}novaOverride=pip.classList.contains('hidden');updatePip()});
+pip.addEventListener('keydown',e=>{if(e.key==='Enter')pip.click()});
+
+/* Finale */
+const OUTRO='Om bare noen få år kan du bestille meg hjem til deg – og da kan jeg hjelpe deg med absolutt alt du måtte ønske.';
+let finaleOn=false;
+function startFinale(){
+  if(finaleOn)return;finaleOn=true;novaOverride=true;pip.classList.add('finale-breakout');updatePip();setCaption(OUTRO);
+  if(musicTrack!=='finale')playMusic('finale');
+  const v=document.createElement('video');v.src='media/nova_outro.mp4';v.playsInline=true;v.style.zIndex=2;
+  let fellBack=false;const fallback=()=>{if(fellBack)return;fellBack=true;v.remove();speakOutro()};
+  v.addEventListener('error',fallback,true);v.addEventListener('playing',()=>setSpeaking(true));v.addEventListener('ended',()=>setSpeaking(false));
+  pip.insertBefore(v,pip.querySelector('.pip-badge'));const p=v.play();if(p)p.catch(fallback);
+}
+function speakOutro(){
+  if(rt.dc&&rt.dc.readyState==='open'){sendEvt({type:'response.create',response:{instructions:`Si nøyaktig denne setningen, varmt og rolig, og ingenting annet: «${OUTRO}»`}});return}
+  try{const u=new SpeechSynthesisUtterance(OUTRO);u.lang='nb-NO';u.rate=.95;const nb=speechSynthesis.getVoices().find(v=>/^(nb|no|nn)/i.test(v.lang));if(nb)u.voice=nb;
+    u.onstart=()=>setSpeaking(true);u.onend=()=>setSpeaking(false);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+function leaveFinale(){if(!finaleOn)return;finaleOn=false;pip.classList.remove('finale-breakout');pip.querySelectorAll('video:not(#nova-video)').forEach(v=>v.remove());setCaption('');try{speechSynthesis.cancel()}catch(e){}}
+
+/* ================= Nova: Realtime (WebRTC) ================= */
+const rt={pc:null,dc:null,mic:null,track:null,api:'ga',format:'ga',connected:false,responseActive:false,needFollowup:false,triedBeta:false};
+const statusEl=$('#rt-status'),pttBtn=$('#ptt-btn');
+function setStatus(t,cls=''){statusEl.textContent=t;statusEl.className=cls}
+function sendEvt(o){if(rt.dc&&rt.dc.readyState==='open')rt.dc.send(JSON.stringify(o))}
+
+const INSTRUCTIONS=`Du er Nova, en varm, kvikk og litt frekk AI-medprogramleder på en uformell vennekveld i Tromsø. Verten holder en presentasjon på storskjerm for gjengen: «Fra C:\\> til AI» – en reise fra DOS og Windows 3.11 til dagens AI, med eksempler på det verten har bygd.
+Snakk naturlig norsk (bokmål), med glimt i øyet. Svar kort: 1–3 setninger. Du er på storskjerm foran gjengen, så vær underholdende, men aldri langdryg.
+Du styrer presentasjonen med verktøy. Bruk dem med en gang når verten ber om det, og si gjerne en kort, morsom kommentar etterpå:
+- next_slide / prev_slide / goto_scene for å bla.
+- control_music og set_volume for stemningen (retro90s til DOS og 90-tall, synthwave til AI-delen, finale til slutten).
+- run_agent_mission når noen ber deg finne ut eller undersøke noe på nettet. Oppsummer så resultatet høyt, kort og konkret.
+Scener: 1 oppstart, 2 Windows 3.11, 3 1992–2016, 4 den spede begynnelsen, 5 Go 2016, 6 hva er AI, 7 gjett neste ord, 8 eksplosjonen, 9 elgen, 10 AI eller ekte, 11 vertens nettsider, 12 vertens apper SaleM8 og PlanM8, 13 AI-agenter, 14 live agentoppdrag, 15 neste kapittel med vennebilder, 16 live fra salen, 17 slutt.
+Ikke dikt opp fakta om gjestene. Hvis du ikke vet, si det med humor.`;
+
+const TOOLS=[
+ {type:'function',name:'next_slide',description:'Gå til neste steg eller neste scene i presentasjonen.',parameters:{type:'object',properties:{}}},
+ {type:'function',name:'prev_slide',description:'Gå til forrige scene.',parameters:{type:'object',properties:{}}},
+ {type:'function',name:'goto_scene',description:'Hopp direkte til en scene (1–17).',parameters:{type:'object',properties:{scene_number:{type:'integer',minimum:1,maximum:17}},required:['scene_number']}},
+ {type:'function',name:'control_music',description:'Start eller stopp bakgrunnsmusikken.',parameters:{type:'object',properties:{action:{type:'string',enum:['play','stop']},track:{type:'string',enum:['retro90s','synthwave','finale']}},required:['action']}},
+ {type:'function',name:'set_volume',description:'Sett musikkvolumet i prosent (0–100).',parameters:{type:'object',properties:{percent:{type:'integer',minimum:0,maximum:100}},required:['percent']}},
+ {type:'function',name:'run_agent_mission',description:'Bytt til scene 14 og kjør et live agentoppdrag med ekte nettsøk. Returnerer resultatet, som du så oppsummerer høyt.',parameters:{type:'object',properties:{prompt:{type:'string',description:'Oppdraget, på norsk.'}},required:['prompt']}}
+];
+
+function sessionUpdate(fmt){
+  rt.format=fmt;
+  if(fmt==='ga')sendEvt({type:'session.update',session:{type:'realtime',instructions:INSTRUCTIONS,tools:TOOLS,tool_choice:'auto',audio:{input:{turn_detection:null,transcription:{model:'whisper-1'}},output:{voice:'shimmer'}}}});
+  else sendEvt({type:'session.update',session:{instructions:INSTRUCTIONS,tools:TOOLS,tool_choice:'auto',turn_detection:null,voice:'shimmer',modalities:['audio','text'],input_audio_transcription:{model:'whisper-1'}}});
+}
+
+async function connectNova(){
+  const key=$('#api-key').value.trim()||localStorage.getItem('openai_rt_key')||'';
+  if(!key){setStatus('Legg inn API-nøkkel først.','err');return}
+  try{localStorage.setItem('openai_rt_key',key)}catch(e){}
+  disconnectNova(true);setStatus('Henter sesjon …');
+  try{
+    const r=await fetch('/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({apiKey:key,voice:'shimmer'})});
+    if(!r.ok)throw new Error('/session svarte '+r.status+' – kjører server.js?');
+    const s=await r.json();const secret=s.client_secret&&s.client_secret.value||s.value;
+    if(!secret)throw new Error('Fikk ingen client_secret fra /session');
+    rt.api=s.api||'ga';const model=s.model||'gpt-realtime';
+    setStatus('Ber om mikrofon …');
+    const pc=new RTCPeerConnection();rt.pc=pc;
+    pc.ontrack=e=>{const a=$('#nova-audio');a.srcObject=e.streams[0];watchVoice(e.streams[0])};
+    pc.onconnectionstatechange=()=>{if(['failed','disconnected','closed'].includes(pc.connectionState)){rt.connected=false;pttBtn.classList.remove('ready');setStatus('Forbindelsen ble brutt.','err')}};
+    const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    rt.mic=mic;rt.track=mic.getAudioTracks()[0];rt.track.enabled=false;pc.addTrack(rt.track,mic);
+    const dc=pc.createDataChannel('oai-events');rt.dc=dc;
+    dc.onopen=()=>{rt.connected=true;sessionUpdate(rt.api==='ga'?'ga':'beta');pttBtn.classList.add('ready');setStatus('Tilkoblet. Hold inne V for å snakke med Nova.','ok');toast('Nova er tilkoblet');
+      if(novaOverride===null&&cur>2)updatePip()};
+    dc.onmessage=e=>{try{onEvent(JSON.parse(e.data))}catch(err){console.warn(err)}};
+    const offer=await pc.createOffer();await pc.setLocalDescription(offer);setStatus('Kobler til Nova …');
+    const urls=rt.api==='ga'?['https://api.openai.com/v1/realtime/calls?model='+encodeURIComponent(model),'https://api.openai.com/v1/realtime?model='+encodeURIComponent(model)]:['https://api.openai.com/v1/realtime?model='+encodeURIComponent(model)];
+    let ans=null;for(const u of urls){const a=await fetch(u,{method:'POST',body:offer.sdp,headers:{Authorization:'Bearer '+secret,'Content-Type':'application/sdp'}});if(a.ok){ans=a;if(u.includes('/v1/realtime?'))rt.api='beta';break}}
+    if(!ans)throw new Error('OpenAI avviste tilkoblingen.');
+    await pc.setRemoteDescription({type:'answer',sdp:await ans.text()});
+  }catch(err){console.error(err);setStatus('Feil: '+err.message,'err');disconnectNova(true)}
+}
+function disconnectNova(silent){
+  try{rt.dc&&rt.dc.close()}catch(e){}try{rt.pc&&rt.pc.close()}catch(e){}try{rt.mic&&rt.mic.getTracks().forEach(t=>t.stop())}catch(e){}
+  Object.assign(rt,{pc:null,dc:null,mic:null,track:null,connected:false,responseActive:false,needFollowup:false,triedBeta:false});
+  pttBtn.classList.remove('ready','on');setSpeaking(false);if(!silent)setStatus('Frakoblet.');
+}
+
+/* Hører når Nova snakker (hendelser + volum) */
+let voiceRAF=null;
+function watchVoice(stream){
+  try{const ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaStreamSource(stream);const an=ac.createAnalyser();an.fftSize=512;src.connect(an);
+    const buf=new Uint8Array(an.fftSize);let quiet=0;cancelAnimationFrame(voiceRAF);
+    const loop=()=>{an.getByteTimeDomainData(buf);let sum=0;for(const b of buf){const d=(b-128)/128;sum+=d*d}const rms=Math.sqrt(sum/buf.length);
+      if(rms>.02){quiet=0;setSpeaking(true)}else if(++quiet>40&&!rt.responseActive)setSpeaking(false);voiceRAF=requestAnimationFrame(loop)};loop();
+  }catch(e){}
+}
+
+/* Push-to-talk */
+function pttStart(){
+  if(!rt.connected){openSettings();return}
+  if(pttHeld)return;pttHeld=true;pip.classList.add('listening');pttBtn.classList.add('on');refreshDuck();
+  if(rt.responseActive||novaSpeaking){sendEvt({type:'response.cancel'});sendEvt({type:'output_audio_buffer.clear'})}
+  sendEvt({type:'input_audio_buffer.clear'});if(rt.track)rt.track.enabled=true;
+}
+function pttStop(){
+  if(!pttHeld)return;pttHeld=false;pip.classList.remove('listening');pttBtn.classList.remove('on');
+  setTimeout(()=>{if(rt.track)rt.track.enabled=false;sendEvt({type:'input_audio_buffer.commit'});sendEvt({type:'response.create'});refreshDuck()},220);
+}
+
+/* Hendelser fra OpenAI */
+let capBuf='';
+function onEvent(ev){
+  switch(ev.type){
+    case 'error':{const m=(ev.error&&ev.error.message)||'';console.warn('Realtime:',m);
+      if(!rt.triedBeta&&/session|unknown parameter|invalid/i.test(m)&&rt.format==='ga'){rt.triedBeta=true;sessionUpdate('beta')}
+      else if(!/buffer too small|no active response|empty/i.test(m))toast('Nova: '+m.slice(0,120));break}
+    case 'response.created':rt.responseActive=true;capBuf='';break;
+    case 'response.done':rt.responseActive=false;if(rt.needFollowup){rt.needFollowup=false;sendEvt({type:'response.create'})}break;
+    case 'output_audio_buffer.started':setSpeaking(true);break;
+    case 'output_audio_buffer.stopped':case 'output_audio_buffer.cleared':setSpeaking(false);break;
+    case 'response.output_audio_transcript.delta':case 'response.audio_transcript.delta':
+      capBuf+=ev.delta||'';if(!pip.classList.contains('finale-breakout'))setCaption(capBuf.slice(-160));break;
+    case 'response.function_call_arguments.done':handleTool(ev.name,ev.arguments,ev.call_id);break;
+  }
+}
+function sendToolOutput(call_id,output){
+  sendEvt({type:'conversation.item.create',item:{type:'function_call_output',call_id,output:JSON.stringify(output)}});
+  if(rt.responseActive)rt.needFollowup=true;else sendEvt({type:'response.create'});
+}
+async function handleTool(name,argStr,call_id){
+  let a={};try{a=JSON.parse(argStr||'{}')}catch(e){}
+  let out={ok:true};
+  try{
+    switch(name){
+      case 'next_slide':next();out.scene=cur;break;
+      case 'prev_slide':prev();out.scene=cur;break;
+      case 'goto_scene':out.scene=goto(a.scene_number);break;
+      case 'control_music':if(a.action==='stop'){stopMusic();out.music='stopped'}else{out.ok=playMusic(a.track);out.track=musicTrack}break;
+      case 'set_volume':setVolume(+a.percent||0);out.volume=Math.round(musicBase*100);break;
+      case 'run_agent_mission':{
+        if(rt.responseActive)rt.needFollowup=false;
+        const res=await runMission(a.prompt||$('#mission-input').value,{fromNova:true});
+        out=res;break}
+      default:out={ok:false,error:'ukjent verktøy'};
+    }
+  }catch(e){out={ok:false,error:String(e.message||e)}}
+  sendToolOutput(call_id,out);
+}
+
+/* ================= Agentoppdrag (scene 14) ================= */
+const outEl=$('#nova-mission-output'),timerEl=$('#mission-timer');let mTimer=null,missionBusy=false;
+function logLine(html){outEl.insertAdjacentHTML('beforeend',html+'\n');outEl.scrollTop=outEl.scrollHeight}
+function startTimer(){const t0=performance.now();clearInterval(mTimer);mTimer=setInterval(()=>{timerEl.textContent=((performance.now()-t0)/1000).toFixed(1).padStart(4,'0')+' s'},100)}
+function stopTimer(){clearInterval(mTimer)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function typeOut(text,cls=''){const span=document.createElement('span');if(cls)span.className=cls;outEl.appendChild(span);
+  for(let i=0;i<text.length;i+=3){span.textContent=text.slice(0,i+3);outEl.scrollTop=outEl.scrollHeight;await sleep(12)}outEl.appendChild(document.createTextNode('\n'))}
+async function runMission(prompt,{fromNova=false}={}){
+  if(missionBusy)return{ok:false,error:'Et oppdrag kjører allerede'};
+  prompt=String(prompt||'').trim();if(!prompt)return{ok:false,error:'Tomt oppdrag'};
+  if(cur!==14)goto(14);$('#mission-input').value=prompt;
+  const key=localStorage.getItem('openai_rt_key')||$('#api-key').value.trim();
+  if(!key){toast('Ingen API-nøkkel – kjører lokal backup');return runBackup()}
+  missionBusy=true;outEl.innerHTML='';startTimer();
+  logLine(`<span class="cy">▶ Oppdrag:</span> ${esc(prompt)}`);
+  logLine('<span class="dim">› planlegger · søker på nettet · leser kilder …</span>');
+  try{
+    const r=await fetch('/api/mission',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({apiKey:key,prompt})});
+    if(!r.ok)throw new Error('/api/mission svarte '+r.status);
+    const d=await r.json();
+    (d.steps||[]).forEach(s=>logLine(`<span class="dim">› ${esc(s)}</span>`));
+    logLine('<span class="ok">✓ Ferdig</span>');
+    await typeOut(d.output||d.result||'(tomt svar)');
+    if(d.sources&&d.sources.length){logLine('<span class="dim">Kilder:</span>');d.sources.slice(0,5).forEach(s=>logLine(`<span class="dim">  · ${esc(s.title||s.url)} — ${esc(s.url||'')}</span>`))}
+    stopTimer();missionBusy=false;
+    return{ok:true,result:d.output||d.result||'',sources:(d.sources||[]).slice(0,5).map(s=>s.title||s.url),seconds:timerEl.textContent};
+  }catch(err){stopTimer();missionBusy=false;logLine(`<span class="err">✗ ${esc(err.message)}</span>`);logLine('<span class="dim">Trykk B for lokal backup.</span>');return{ok:false,error:err.message}}
+}
+async function runBackup(){
+  if(missionBusy)return{ok:false};missionBusy=true;if(cur!==14)goto(14);outEl.innerHTML='';startTimer();
+  const p=$('#mission-input').value;
+  logLine(`<span class="cy">▶ Oppdrag:</span> ${esc(p)}`);
+  for(const s of['planlegger oppdraget i 3 steg','søker: «nordlysvarsel Tromsø i kveld»','søker: «skydekke Tromsø time for time»','søker: «beste nordlyssteder nær Tromsø»','sammenligner avstand, lysforurensning og skydekke'])
+    {logLine(`<span class="dim">› ${s} …</span>`);await sleep(700)}
+  logLine('<span class="ok">✓ Ferdig</span> <span class="dim">(lokal backup – ikke live data)</span>');
+  const txt='1. Telegrafbukta – 10 min fra sentrum, mørkt nok mot sør-vest.\n2. Prestvannet – på toppen av Tromsøya, lite gatelys.\n3. Ersfjordbotn – 30 min med bil, fjell og fjord, minimalt lys.\nTips: sjekk skydekket rett før dere drar – kystskyer kan komme fort.';
+  await typeOut(txt);stopTimer();missionBusy=false;return{ok:true,backup:true,result:txt};
+}
+$('#run-mission').addEventListener('click',()=>runMission($('#mission-input').value));
+$('#backup-mission').addEventListener('click',runBackup);
+
+/* ================= Live fra salen (scene 16) ================= */
+let genBusy=false;
+async function generate(useBackup=false){
+  if(genBusy)return;const idea=$('#idea-input').value.trim();
+  if(!idea&&!useBackup){toast('Skriv inn idéen først');$('#idea-input').focus();return}
+  genBusy=true;const st=$('#gen-status'),pr=$('#gen-prog'),v=$('#gen-video');v.classList.remove('shown');
+  const steps=['Tolker idéen …','Skisserer bildet …','Legger på lys og detaljer …','Animerer …'];
+  for(let i=0;i<steps.length;i++){st.textContent=steps[i];pr.style.width=((i+1)/steps.length*100)+'%';await sleep(useBackup?500:1300)}
+  if(!v.dataset.missing){v.classList.add('shown');playVideo(v);st.textContent=''}
+  else st.innerHTML=`<span class="glow" style="font-size:1.6em">${esc(idea||'Idéen deres')}</span>`;
+  setTimeout(()=>{pr.style.width='0'},800);genBusy=false;
+}
+$('#gen-btn').addEventListener('click',()=>generate(false));
+$('#idea-input').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();generate(false)}});
+
+/* ================= Innstillinger ================= */
+const modal=$('#settings-modal');
+function openSettings(){modal.classList.add('open');const k=localStorage.getItem('openai_rt_key');if(k)$('#api-key').value=k;setTimeout(()=>$('#api-key').focus(),50)}
+function closeSettings(){modal.classList.remove('open')}
+$('#settings-btn').addEventListener('click',openSettings);
+$('#close-settings').addEventListener('click',closeSettings);
+$('#connect-btn').addEventListener('click',connectNova);
+$('#disconnect-btn').addEventListener('click',()=>disconnectNova(false));
+$('#api-key').addEventListener('keydown',e=>{if(e.key==='Enter')connectNova()});
+modal.addEventListener('click',e=>{if(e.target===modal)closeSettings()});
+pttBtn.addEventListener('pointerdown',e=>{e.preventDefault();pttStart()});
+['pointerup','pointerleave','pointercancel'].forEach(t=>pttBtn.addEventListener(t,pttStop));
+
+/* ================= Tastatur og klikk ================= */
+function toggleFs(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen()}catch(e){}}
 document.addEventListener('keydown',e=>{
-  if(e.target.matches('input,[contenteditable]')){if(e.key==='Escape')e.target.blur();return}
-  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
-  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
-  else if(e.key==='f'||e.key==='F')toggleFs();
-  else if(e.key==='Home')go(0);
+  const typing=e.target.matches('input,textarea,[contenteditable]');
+  if(e.key==='Escape'){if(modal.classList.contains('open'))closeSettings();else if(typing)e.target.blur();return}
+  if(typing||modal.classList.contains('open'))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'){e.preventDefault();next()}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev()}
+  else if(k==='f'||k==='F')toggleFs();
+  else if(k==='m'||k==='M'){musicTrack?stopMusic():playMusic(trackForScene(cur))}
+  else if(k==='n'||k==='N'){novaOverride=pip.classList.contains('hidden');updatePip()}
+  else if(k==='p'||k==='P'){if(cur===15)togglePortraits()}
+  else if(k==='b'||k==='B'){if(cur===14)runBackup();else if(cur===16)generate(true)}
+  else if(k==='v'||k==='V'){if(!e.repeat){e.preventDefault();pttStart()}}
 });
-document.addEventListener('click',e=>{
-  if(e.target.closest('button,input,[contenteditable],.card,.ico'))return;
-  if(e.clientX<innerWidth*.25)prev();else next();
+document.addEventListener('keyup',e=>{if(e.key==='v'||e.key==='V')pttStop()});
+window.addEventListener('blur',pttStop);
+$('#stage').addEventListener('click',e=>{
+  if(e.target.closest('input,button,textarea,a,[data-action]'))return;
+  next();
 });
-document.getElementById('aiexe').addEventListener('dblclick',()=>{document.getElementById('err').classList.add('vis');step=1});
-document.querySelector('#err .btn').addEventListener('click',()=>go(2));
-document.querySelectorAll('.ico').forEach(i=>i.addEventListener('click',()=>{document.querySelectorAll('.ico').forEach(x=>x.classList.remove('sel'));i.classList.add('sel')}));
-document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('open')));
-function toggleFs(){try{if(!document.fullscreenElement){document.documentElement.requestFullscreen().catch(()=>{})}else document.exitFullscreen()}catch(e){}}
-document.getElementById('fs').addEventListener('click',toggleFs);
-document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fsmode',!!document.fullscreenElement));
-setTimeout(()=>{document.getElementById('hint').style.opacity=0},6000);
-go(0);
+$$('[data-action="next"]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();next()}));
+$('#ai-exe').addEventListener('click',e=>{$$('.w-ico').forEach(i=>i.classList.remove('sel'));e.currentTarget.classList.add('sel')});
+
+/* Start */
+try{const k=localStorage.getItem('openai_rt_key');if(k)$('#api-key').value=k}catch(e){}
+goto(1);updatePill();
+window.presentation={goto,next,prev,playMusic,stopMusic,setVolume,runMission,runBackup,startFinale};
 }
 </script>
 </body>

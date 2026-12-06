@@ -1,0 +1,4 @@
+# Bilder av personer holdes utenfor git (personvern)
+media/F*.jpg
+media/nova_*.jpg
+media/nova_*.mp4
