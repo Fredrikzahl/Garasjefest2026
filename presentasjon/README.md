@@ -2,7 +2,7 @@
 
 ## Start (på maskinen som er koblet til TV-en)
 
-**Enklest på Mac:** dobbeltklikk `Start presentasjon.command` i denne mappa. Den starter serveren og åpner presentasjonen i Chrome. Første gang: høyreklikk → Åpne, hvis macOS spør.
+**Enklest på Mac:** dobbeltklikk `Start presentasjon.command` i mappa over denne (Garasjefest2026). Den starter serveren og åpner presentasjonen i Chrome. Første gang: høyreklikk → Åpne, hvis macOS spør.
 1. Installer Node 18 eller nyere.
 2. I denne mappa: `node server.js`
 3. Åpne **http://localhost:8080** i Chrome og trykk **F** for fullskjerm.
@@ -63,10 +63,10 @@ Presentasjonen laster video og musikk for neste scene mens du står på den forr
 | Q1, Q3.jpg / Q2.jpg | AI-bilder / ekte foto (verten) | ✅ |
 | music_90s.mp3, music_arcade.mp3, music_synth.mp3, music_house.mp3, music_trailer.mp3, music_finale.mp3 | Bakgrunnsmusikk (alt er originalmusikk laget med AI) | ✅ |
 | P1–P4.mp4 | Skjermopptak av nettsidene | ⏳ ta opp selv (10–20 s, scroll rolig) |
-| E1.mp4, E2.mp4 | Utdrag fra Emergent-filmene (SaleM8, PlanM8) | ⏳ klippes med `kutt.sh` |
+| E1.mp4, E2.mp4 | Utdrag fra Emergent-filmene (SaleM8, PlanM8) | ⏳ klippes med `ekstra/kutt.sh` |
 
-Klipp en film: `./kutt.sh inn.mp4 00:12 9 media/E1.mp4 1.5`
-Skjermopptak av en nettside (QuickTime/OBS) kan klippes på samme måte: `./kutt.sh opptak.mov 0 15 media/P1.mp4`
+Klipp en film (fra presentasjon-mappa): `../ekstra/kutt.sh inn.mp4 00:12 9 media/E1.mp4 1.5`
+Skjermopptak av en nettside (QuickTime/OBS) kan klippes på samme måte: `../ekstra/kutt.sh opptak.mov 0 15 media/P1.mp4`
 
 ## Personvern
 - API-nøkkelen lagres bare i nettleseren og sendes kun til `server.js` på din egen maskin.

@@ -1,15 +1,21 @@
 # Garasjefest 2026 – «Fra C:\> til AI»
 
-Presentasjonen til årets garasjefest hos Marko: en reise fra DOS i 1992 til AI i 2026, med Nova som AI-medprogramleder.
+## Slik kjører du presentasjonen på Macen
+1. Dobbeltklikk **Start presentasjon.command**.
+   - Første gang: høyreklikk på den, velg **Åpne** og bekreft. macOS spør fordi fila er lastet ned.
+   - Spør Macen om «node» skal få ta imot tilkoblinger: trykk **Tillat** (ellers når ikke mobilene quizen).
+   - Mangler Node.js, åpnes nodejs.org. Installer LTS og dobbeltklikk igjen.
+2. Chrome åpner presentasjonen. Koble Macen til TV-en og trykk **F** for fullskjerm.
+3. Trykk **⚙️** nede til venstre for å legge inn OpenAI-nøkkelen (Nova og Jarvis) én gang. Den huskes.
+4. La Terminal-vinduet stå åpent mens du presenterer. Macen holdes våken så lenge. Lukk vinduet for å stoppe.
 
-## Innhold
-- `presentasjon/` – selve presentasjonen (én HTML-side + `server.js`), med bilder, filmer og musikk i `media/`. Se `presentasjon/README.md`.
-- `jarvis/` – Jarvis, en stemmeassistent for Claude Code (kopi av ethanplusai/jarvis, MIT-lisens), med ElevenLabs-stemme. Se `jarvis/README.md`.
-- `PLAN.md`, `PROMPT.md` – planen og bestillingen bak presentasjonen.
+Alle taster, scener, quizen og stemmene er forklart i **presentasjon/README.md**.
 
-## Start presentasjonen (Mac)
-1. Installer Node.js (LTS) fra https://nodejs.org.
-2. Dobbeltklikk `presentasjon/Start presentasjon.command` (første gang: høyreklikk → Åpne).
-3. Presentasjonen åpner seg i Chrome. Trykk **F** for fullskjerm.
+## Mappene
+| Mappe / fil | Hva |
+|---|---|
+| `Start presentasjon.command` | Dobbeltklikk for å starte |
+| `presentasjon/` | Selve presentasjonen: `index.html`, serveren, quizen (`quiz.json` har spørsmålene) og `media/` med bilder, video og musikk |
+| `ekstra/` | Ikke nødvendig på festkvelden: Jarvis som eget program, notater og et verktøy for å klippe video |
 
-Eller i Terminal: `cd presentasjon && node server.js`, og åpne http://localhost:8080.
+Før festen: ta en generalprøve med to–tre mobiler på samme Wi-Fi som Macen.

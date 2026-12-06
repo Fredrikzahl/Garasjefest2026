@@ -1,7 +1,8 @@
 # Garasjefest 2026
 
 Presentasjonen «Fra C:\> til AI» ligger i `presentasjon/` (én `index.html` og `server.js`, start med `node server.js`, port 8080).
-Se `presentasjon/README.md` for scener, taster og funksjoner.
+Se `presentasjon/README.md` for scener, taster og funksjoner. `Start presentasjon.command` i roten starter alt på Mac.
+`ekstra/` inneholder Jarvis som eget Python-program, planleggingsnotater og `kutt.sh` (klipper video); ikke nødvendig for presentasjonen.
 
 ## Stemmer med VoiceStudio
 
