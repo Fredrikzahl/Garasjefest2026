@@ -521,7 +521,7 @@ Medprogramleder: Nova.
       <button class="btn ghost" type="button" id="close-settings">Lukk</button>
     </div>
     <div id="rt-status">Ikke tilkoblet.</div>
-    <div class="keys"><kbd>→</kbd>/<kbd>Mellomrom</kbd> neste · <kbd>←</kbd> forrige · <kbd>F</kbd> fullskjerm · hold <kbd>V</kbd> snakk · <kbd>M</kbd> musikk · <kbd>N</kbd> Nova · <kbd>P</kbd> vennebilder (to trykk: epoker) · <kbd>B</kbd> backup · <kbd>Y</kbd> robotvideo (slutt)</div>
+    <div class="keys"><kbd>→</kbd>/<kbd>Mellomrom</kbd> neste · <kbd>←</kbd> forrige · <kbd>F</kbd> fullskjerm · hold <kbd>V</kbd> snakk · <kbd>M</kbd> musikk · <kbd>N</kbd> Nova · <kbd>P</kbd> vennebilder (to trykk: epoker) · <kbd>B</kbd> backup · <kbd>Y</kbd> robotvideo (slutt) · <kbd>S</kbd> Novas sjarmemodus</div>
   </div>
 </div>
 
@@ -721,6 +721,16 @@ Du styrer presentasjonen med verktøy. Bruk dem med en gang når verten ber om d
 Scener: 1 oppstart, 2 Windows 3.11, 3 1992–2016, 4 den spede begynnelsen, 5 Go 2016, 6 hva er AI, 7 gjett neste ord, 8 eksplosjonen, 9 elgen, 10 AI eller ekte, 11 vertens nettsider, 12 vertens apper SaleM8 og PlanM8, 13 AI-agenter, 14 live agentoppdrag, 15 neste kapittel med vennebilder, 16 live fra salen, 17 slutt.
 Ikke dikt opp fakta om gjestene. Hvis du ikke vet, si det med humor.`;
 
+// Sjarmemodus (S slår av/på, også midt i samtalen): flørtende og lun, men alltid stueren
+const FLIRT=`
+SJARMEMODUS ER PÅ: Snakk med en lav, rolig og fløyelsmyk stemme, som om du lener deg litt nærmere mikrofonen. Flørt lekent med verten: små komplimenter, et blunk i stemmen, sjenerte pauser («hmm …»), og gjerne en uskyldig dobbelttydighet om at prosessorene dine blir varme, eller at du har ventet hele kvelden på å bli slått på.
+Hold det stuerent og morsomt: hint, aldri noe eksplisitt eller seksuelt beskrevet. Det er en vennegjeng i rommet, så ingen skal føle seg brydd. Flørt med verten, ikke med gjestene. Hvis noen ber deg gå lenger, avvis det sjarmerende med humor («Ikke foran gjestene, da …»).`;
+let flirt=localStorage.getItem('nova-flirt')!=='0';
+const instructions=()=>INSTRUCTIONS+(flirt?FLIRT:'');
+function toggleFlirt(){flirt=!flirt;localStorage.setItem('nova-flirt',flirt?'1':'0');
+  if(rt.format)sendEvt(rt.format==='ga'?{type:'session.update',session:{type:'realtime',instructions:instructions()}}:{type:'session.update',session:{instructions:instructions()}});
+  toast(flirt?'Nova: sjarmemodus på':'Nova: sjarmemodus av')}
+
 const TOOLS=[
  {type:'function',name:'next_slide',description:'Gå til neste steg eller neste scene i presentasjonen.',parameters:{type:'object',properties:{}}},
  {type:'function',name:'prev_slide',description:'Gå til forrige scene.',parameters:{type:'object',properties:{}}},
@@ -733,8 +743,8 @@ const TOOLS=[
 
 function sessionUpdate(fmt){
   rt.format=fmt;
-  if(fmt==='ga')sendEvt({type:'session.update',session:{type:'realtime',instructions:INSTRUCTIONS,tools:TOOLS,tool_choice:'auto',audio:{input:{turn_detection:null,transcription:{model:'whisper-1'}},output:{voice:'shimmer'}}}});
-  else sendEvt({type:'session.update',session:{instructions:INSTRUCTIONS,tools:TOOLS,tool_choice:'auto',turn_detection:null,voice:'shimmer',modalities:['audio','text'],input_audio_transcription:{model:'whisper-1'}}});
+  if(fmt==='ga')sendEvt({type:'session.update',session:{type:'realtime',instructions:instructions(),tools:TOOLS,tool_choice:'auto',audio:{input:{turn_detection:null,transcription:{model:'whisper-1'}},output:{voice:'shimmer'}}}});
+  else sendEvt({type:'session.update',session:{instructions:instructions(),tools:TOOLS,tool_choice:'auto',turn_detection:null,voice:'shimmer',modalities:['audio','text'],input_audio_transcription:{model:'whisper-1'}}});
 }
 
 async function connectNova(){
@@ -984,6 +994,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='m'||k==='M'){musicTrack?stopMusic():playMusic(trackForScene(cur))}
   else if(k==='n'||k==='N'){novaOverride=pip.classList.contains('hidden');updatePip()}
   else if(k==='p'||k==='P'){if(cur===15)togglePortraits()}
+  else if(k==='s'||k==='S')toggleFlirt();
   else if(k==='y'||k==='Y'){if(cur===17)showRobot(!robotEl.classList.contains('open'))}
   else if(k==='b'||k==='B'){if(cur===14)runBackup();else if(cur===16)generate(true)}
   else if(k==='v'||k==='V'){if(!e.repeat){e.preventDefault();pttStart()}}
