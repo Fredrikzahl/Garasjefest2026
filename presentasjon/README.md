@@ -12,7 +12,7 @@ Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup 
 
 ## Taster
 → / mellomrom: neste · ←: forrige · F: fullskjerm · hold V: snakk · M: musikk · N: vis/skjul Nova · B: backup
-**P** på scene 15: første trykk viser vennene i dag, andre trykk ruller inn epokeportrettene, tredje lukker.
+**Y** på scene 17: vis/skjul NEO-robotvideoen · **P** på scene 15: første trykk viser vennene i dag, andre trykk ruller inn epokeportrettene, tredje lukker.
 
 ## Det som skjer i presentasjonen
 - **Før start:** ventebilde med digitalt regn og «AI update from MrZahl». Det står og går til du trykker → / mellomrom / Enter eller klikker. **F** gir fullskjerm uten å starte. 90-tallsmusikken starter når siden åpnes, eller ved første tastetrykk hvis nettleseren blokkerer lyd (trykk **F** når gjestene kommer). **M** slår den av og på.
@@ -20,7 +20,9 @@ Uten nøkkel eller nett: presentasjonen virker likevel, og **B** kjører backup 
 - **Tekstscenene:** et levende nevralt nettverk pulserer i bakgrunnen.
 - **Scene 15:** V5 (gjengen snur seg under nordlyset) og så V6 (de jubler) når du trykker videre.
 - **Scene 16:** idéen fra salen blir et *ekte* AI-bilde, levert av `/api/image`. Mens modellen jobber, vises støy, og bildet avsløres fra grov støy til skarpt, slik diffusjonsmodeller faktisk jobber. Tar ca. 15–40 s. **B** viser et ferdig backup-klipp (merket som backup).
-- **Scene 17:** Nova bryter ut av rammen og sier avslutningsreplikken (nova_outro.mp4, med lyd).
+- **Nova** står som et lite vindu nede til høyre, og tekst og innhold holder seg unna henne. Hun skjules mens vennebildene vises.
+- **Scene 17:** Nova bryter ut av rammen, midt på skjermen, og sier avslutningsreplikken (nova_outro.mp4, med lyd). DOS-teksten og undertekstene skjules så ingenting ligger over filmen.
+- **Rett etter Nova-filmen:** «Hun tuller ikke.» Den ekte hjemmeroboten NEO (1X) vises. Kjører du lokalt med `node server.js`, spilles YouTube-videoen rett i presentasjonen og musikken dempes. Ellers vises en knapp til YouTube. Bytt video ved å endre `ROBOT_VIDEO` i index.html (YouTube-ID). → eller **Y** lukker.
 
 ## Mediefiler i `media/` (alt som mangler, får en pen reserve)
 | Fil | Innhold | Status |

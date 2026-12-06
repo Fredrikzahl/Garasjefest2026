@@ -138,10 +138,10 @@ h2{font-size:clamp(36px,4.6vw,88px)}
 .gen-prog{position:absolute;left:0;bottom:0;height:5px;width:0;background:linear-gradient(90deg,var(--vi),var(--cy));transition:width .25s linear;z-index:2}
 
 /* ---------- Nova PiP ---------- */
-#nova-pip{position:fixed;right:2.2vw;top:3vh;width:clamp(220px,17vw,340px);aspect-ratio:4/5;z-index:40;border-radius:22px;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 35%,#1d2a52,#090b16 70%);
+#nova-pip{position:fixed;right:1.6vw;bottom:6vh;top:auto;width:clamp(170px,12.5vw,250px);aspect-ratio:4/5;z-index:40;border-radius:22px;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 35%,#1d2a52,#090b16 70%);
   box-shadow:0 0 0 2px rgba(62,230,255,.55),0 0 34px rgba(62,230,255,.35),0 0 90px rgba(166,107,255,.25),0 30px 70px rgba(0,0,0,.6);
-  transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .4s,opacity .6s,width .9s cubic-bezier(.2,.8,.2,1),right .9s cubic-bezier(.2,.8,.2,1),top .9s cubic-bezier(.2,.8,.2,1)}
-#nova-pip.hidden{opacity:0;transform:translateY(-20px) scale(.92);pointer-events:none}
+  transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .4s,opacity .6s,width .9s cubic-bezier(.2,.8,.2,1),right .9s cubic-bezier(.2,.8,.2,1),bottom .9s cubic-bezier(.2,.8,.2,1)}
+#nova-pip.hidden{opacity:0;transform:translateY(20px) scale(.92);pointer-events:none}
 #nova-pip::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(62,230,255,.6),transparent 30%,transparent 70%,rgba(166,107,255,.7));mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px}
 #nova-pip video,#nova-pip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
 #nova-pip .orb{position:absolute;inset:0;display:grid;place-items:center;font:800 64px/1 Sora;color:var(--cy);text-shadow:0 0 40px var(--cy)}
@@ -151,9 +151,11 @@ h2{font-size:clamp(36px,4.6vw,88px)}
 #nova-caption.on{display:block}
 #nova-pip.listening{box-shadow:0 0 0 3px var(--hot),0 0 40px rgba(255,59,92,.65),0 0 110px rgba(255,59,92,.35),0 30px 70px rgba(0,0,0,.6)}
 #nova-pip.speaking{transform:scale(1.04);box-shadow:0 0 0 3px var(--cy),0 0 60px rgba(62,230,255,.75),0 0 140px rgba(62,230,255,.4),0 30px 70px rgba(0,0,0,.6)}
-#nova-pip.finale-breakout{width:min(62vw,110vh);aspect-ratio:16/9;right:19vw;top:9vh;transform:none;z-index:60}
+#nova-pip.finale-breakout{width:min(84vw,140vh);aspect-ratio:16/9;right:calc((100vw - min(84vw,140vh))/2);bottom:calc((100vh - min(84vw,140vh)*9/16)/2);transform:none;z-index:60}
+body.finale .scene[data-scene="17"] pre{opacity:0;transition:opacity 1s}
+#nova-pip.finale-breakout.has-film #nova-caption{display:none}
 #nova-pip.finale-breakout video,#nova-pip.finale-breakout img{object-position:50% 30%}
-#nova-pip.finale-breakout #nova-caption{display:block;font-size:clamp(20px,1.8vw,34px);padding:16px 22px;max-height:none;text-align:center}
+#nova-pip.finale-breakout #nova-caption{display:block;font-size:clamp(18px,1.5vw,28px);padding:10px 18px;max-height:none;text-align:center;left:15%;right:15%;bottom:16px;background:rgba(5,6,11,.6)}
 #nova-pip.finale-breakout .pip-badge{font-size:16px}
 
 /* ---------- Dock / HUD ---------- */
@@ -166,7 +168,7 @@ h2{font-size:clamp(36px,4.6vw,88px)}
 #ptt-btn.ready .dot{background:var(--ok)}#ptt-btn.on .dot{background:var(--hot)}
 #music-pill{padding:10px 14px;border-radius:12px;background:rgba(10,12,22,.78);border:1px solid rgba(255,255,255,.14);font:13px/1.2 JetBrains Mono,monospace;color:var(--dim);white-space:nowrap}
 #music-pill.playing{color:var(--cy);border-color:rgba(62,230,255,.45)}
-body.pip-on .scene:not(.dos):not(.w31){padding-right:calc(clamp(220px,17vw,340px) + 3vw)}
+body.pip-on .scene:not(.dos):not(.w31){padding-right:calc(clamp(170px,12.5vw,250px) + 3.2vw)}
 body.pip-on .scene .wrap{width:min(1560px,calc(100% - 5vw));margin-left:5vw}
 #hud{position:fixed;right:20px;bottom:16px;z-index:50;font:700 15px/1 JetBrains Mono,monospace;color:#6c7488}
 #progress-bar{position:fixed;left:0;bottom:0;height:3px;width:0;z-index:51;background:linear-gradient(90deg,var(--vi),var(--cy));transition:width .7s ease}
@@ -203,6 +205,16 @@ body.pip-on .scene .wrap{width:min(1560px,calc(100% - 5vw));margin-left:5vw}
 @keyframes sbglitch{0%{transform:translate(3px,-2px);filter:hue-rotate(40deg)}50%{transform:translate(-4px,2px);clip-path:inset(20% 0 35% 0)}100%{transform:none}}
 #standby.leaving{opacity:0;filter:brightness(3) blur(6px)}
 body.standby #cohost-dock,body.standby #hud,body.standby #progress-bar{opacity:0;pointer-events:none}
+/* Etter Nova: ekte hjemmerobot */
+#robot{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:rgba(3,5,10,.86);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .9s}
+#robot.open{opacity:1;pointer-events:auto}
+#robot .box{width:min(1300px,90vw,calc((100vh - 380px)*16/9));display:grid;gap:2.2vh;justify-items:start}
+#robot h2{font-size:clamp(36px,4vw,76px)}
+#robot .lead{max-width:44ch}
+#robot .frame{width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.6);display:none}
+#robot .frame iframe{width:100%;height:100%;border:0}
+#robot.embed .frame{display:block}
+#robot a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 body.portraits-open #nova-pip{opacity:0;pointer-events:none}
 #crt-off{position:fixed;inset:0;z-index:90;pointer-events:none;display:none;background:#000}
 #crt-off i{position:absolute;left:0;right:0;top:50%;height:100%;translate:0 -50%;background:#e9f6ff;box-shadow:0 0 60px #bfefff}
@@ -487,6 +499,14 @@ Medprogramleder: Nova.
 <div id="hud">1 / 17</div>
 <div id="progress-bar"></div>
 <div id="toast"></div>
+<div id="robot" aria-hidden="true">
+  <div class="box">
+    <h2>Hun tuller ikke.</h2>
+    <p class="lead">NEO er en hjemmerobot du allerede kan forhåndsbestille. Den rydder, bretter klær og henter ting – og lærer seg nye oppgaver.</p>
+    <div class="frame"></div>
+    <div class="btns"><a class="btn" id="robot-link" href="#" target="_blank" rel="noopener">Se NEO på YouTube</a><button class="btn ghost" type="button" id="robot-close">Lukk</button></div>
+  </div>
+</div>
 <div id="crt-off" aria-hidden="true"><i></i></div>
 
 <div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="set-title">
@@ -501,7 +521,7 @@ Medprogramleder: Nova.
       <button class="btn ghost" type="button" id="close-settings">Lukk</button>
     </div>
     <div id="rt-status">Ikke tilkoblet.</div>
-    <div class="keys"><kbd>→</kbd>/<kbd>Mellomrom</kbd> neste · <kbd>←</kbd> forrige · <kbd>F</kbd> fullskjerm · hold <kbd>V</kbd> snakk · <kbd>M</kbd> musikk · <kbd>N</kbd> Nova · <kbd>P</kbd> vennebilder (to trykk: epoker) · <kbd>B</kbd> backup</div>
+    <div class="keys"><kbd>→</kbd>/<kbd>Mellomrom</kbd> neste · <kbd>←</kbd> forrige · <kbd>F</kbd> fullskjerm · hold <kbd>V</kbd> snakk · <kbd>M</kbd> musikk · <kbd>N</kbd> Nova · <kbd>P</kbd> vennebilder (to trykk: epoker) · <kbd>B</kbd> backup · <kbd>Y</kbd> robotvideo (slutt)</div>
   </div>
 </div>
 
@@ -641,6 +661,7 @@ function next(){
   if(cur===1){if(!bootReady){return}if(step===0){step=1;typeWin()}return}
   if(cur===15&&step===0){step=1;const v=$('#finale-video');v.dataset.src6='1';delete v.dataset.missing;v.src='media/V6.mp4';playVideo(v);render();return}
   if(cur===17&&step===0){step=1;render();setTimeout(startFinale,900);return}
+  if(cur===17&&finaleOn){showRobot(!robotEl.classList.contains('open'));return}
   if(step<max){step++;render()}
   else if(cur===2){crtOff().then(()=>goto(3))}
   else if(cur<TOTAL)goto(cur+1);
@@ -661,20 +682,28 @@ pip.addEventListener('keydown',e=>{if(e.key==='Enter')pip.click()});
 /* Finale */
 const OUTRO='Om bare noen få år kan du bestille meg hjem til deg – og da kan jeg hjelpe deg med absolutt alt du måtte ønske.';
 let finaleOn=false;
+// Bytt lenken her hvis du vil vise en annen robotvideo
+const ROBOT_VIDEO='LTYMWadOW7c';
+const robotEl=$('#robot');$('#robot-link').href='https://www.youtube.com/watch?v='+ROBOT_VIDEO;
+const canEmbed=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+function showRobot(on=true){if(on===robotEl.classList.contains('open'))return;robotEl.classList.toggle('open',on);robotEl.setAttribute('aria-hidden',!on);const fr=robotEl.querySelector('.frame');
+  if(on&&canEmbed){robotEl.classList.add('embed');fr.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${ROBOT_VIDEO}?autoplay=1&rel=0" title="NEO hjemmerobot" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;if(musicTrack)fadeMusicTo(.08,800)}
+  if(!on){fr.innerHTML='';if(musicTrack)fadeMusicTo(musicBase,1200)}}
+$('#robot-close').addEventListener('click',()=>showRobot(false));
 function startFinale(){
-  if(finaleOn)return;finaleOn=true;novaOverride=true;pip.classList.add('finale-breakout');updatePip();setCaption(OUTRO);
+  if(finaleOn)return;finaleOn=true;novaOverride=true;pip.classList.add('finale-breakout');document.body.classList.add('finale');updatePip();setCaption(OUTRO);
   if(musicTrack!=='finale')playMusic('finale');
   const v=document.createElement('video');v.src='media/nova_outro.mp4';v.playsInline=true;v.style.zIndex=2;
   let fellBack=false;const fallback=()=>{if(fellBack)return;fellBack=true;v.remove();speakOutro()};
-  v.addEventListener('error',fallback,true);v.addEventListener('playing',()=>setSpeaking(true));v.addEventListener('ended',()=>setSpeaking(false));
+  v.addEventListener('error',fallback,true);v.addEventListener('playing',()=>{pip.classList.add('has-film');setSpeaking(true)});v.addEventListener('ended',()=>{setSpeaking(false);setTimeout(()=>{if(finaleOn)showRobot(true)},1800)});
   pip.insertBefore(v,pip.querySelector('.pip-badge'));const p=v.play();if(p)p.catch(fallback);
 }
 function speakOutro(){
   if(rt.dc&&rt.dc.readyState==='open'){sendEvt({type:'response.create',response:{instructions:`Si nøyaktig denne setningen, varmt og rolig, og ingenting annet: «${OUTRO}»`}});return}
   try{const u=new SpeechSynthesisUtterance(OUTRO);u.lang='nb-NO';u.rate=.95;const nb=speechSynthesis.getVoices().find(v=>/^(nb|no|nn)/i.test(v.lang));if(nb)u.voice=nb;
-    u.onstart=()=>setSpeaking(true);u.onend=()=>setSpeaking(false);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+    u.onstart=()=>setSpeaking(true);u.onend=()=>{setSpeaking(false);setTimeout(()=>{if(finaleOn)showRobot(true)},1800)};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
-function leaveFinale(){if(!finaleOn)return;finaleOn=false;pip.classList.remove('finale-breakout');pip.querySelectorAll('video:not(#nova-video)').forEach(v=>v.remove());setCaption('');try{speechSynthesis.cancel()}catch(e){}}
+function leaveFinale(){if(!finaleOn)return;finaleOn=false;showRobot(false);document.body.classList.remove('finale');pip.classList.remove('finale-breakout','has-film');pip.querySelectorAll('video:not(#nova-video)').forEach(v=>v.remove());setCaption('');try{speechSynthesis.cancel()}catch(e){}}
 
 /* ================= Nova: Realtime (WebRTC) ================= */
 const rt={pc:null,dc:null,mic:null,track:null,api:'ga',format:'ga',connected:false,responseActive:false,needFollowup:false,triedBeta:false};
@@ -955,6 +984,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='m'||k==='M'){musicTrack?stopMusic():playMusic(trackForScene(cur))}
   else if(k==='n'||k==='N'){novaOverride=pip.classList.contains('hidden');updatePip()}
   else if(k==='p'||k==='P'){if(cur===15)togglePortraits()}
+  else if(k==='y'||k==='Y'){if(cur===17)showRobot(!robotEl.classList.contains('open'))}
   else if(k==='b'||k==='B'){if(cur===14)runBackup();else if(cur===16)generate(true)}
   else if(k==='v'||k==='V'){if(!e.repeat){e.preventDefault();pttStart()}}
 });
@@ -970,7 +1000,7 @@ $('#ai-exe').addEventListener('click',e=>{$$('.w-ico').forEach(i=>i.classList.re
 /* Start */
 try{const k=localStorage.getItem('openai_rt_key');if(k)$('#api-key').value=k}catch(e){}
 updatePill();
-window.presentation={endStandby,goto,next,prev,playMusic,stopMusic,setVolume,runMission,runBackup,startFinale,generate,togglePortraits};
+window.presentation={showRobot,endStandby,goto,next,prev,playMusic,stopMusic,setVolume,runMission,runBackup,startFinale,generate,togglePortraits};
 }
 </script>
 </body>
